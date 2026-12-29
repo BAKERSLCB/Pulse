@@ -2,6 +2,18 @@
 
 Append-only log of merges and holds. Most recent first.
 
+## 2026-12-29 — MERGED — Build for TestFlight as Absolutely (PR #166)
+
+[PR 166](https://github.com/ch-leon/Pulse/pull/166) adds the TestFlight upload script, app icon, privacy manifests and a Release archive check in CI, and names the app Absolutely wherever people see it. High risk, because it touches CI, scripts and the data folder. Merged with the owner's approval after one fresh-context review, whose main findings were fixed. The owner opened a TestFlight build on their phone with the old login still in place, so signing in is still untried on a phone. Apple has builds 202612290634 and 202612290641.
+
+**Revert:** `git revert` of the PR #166 squash commit. That doesn't remove the builds from TestFlight.
+
+## 2026-12-29 — MERGED — Add a sign-in screen (PR #158)
+
+[PR 158](https://github.com/ch-leon/Pulse/pull/158) signs in to the existing account with its email and password. High risk, because it changes how login works. Merged with the owner's approval after an independent review. Its checks passed on 25 December, before the later changes on main. Nobody has signed in on a phone yet; the first TestFlight build is the trial. No stored data changes.
+
+**Revert:** `git revert 54d67a380ec82c9d3252b1b4b98c628156ccfebd`
+
 ## 2026-12-29 — MERGED — Count per-hand loads and sets to failure (PR #156)
 
 [PR 156](https://github.com/ch-leon/Pulse/pull/156) covers part of #114. High risk, because it touches the data layer. Merged with the owner's approval. Two fresh-context reviews: one found the Records calculator opening on the per-hand weight, which was fixed before merging, along with smaller label fixes. Not tried on a device. No stored data changes. Undo with `git revert` of the PR #156 squash commit.

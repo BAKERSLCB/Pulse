@@ -48,7 +48,7 @@ struct WatchIdleView: View {
     var body: some View {
         VStack(spacing: 8) {
             Image(systemName: "iphone").font(.title2).foregroundStyle(.secondary)
-            Text("Open Pulse on your phone to start a workout")
+            Text("Open Absolutely on your phone to start a workout")
                 .font(.footnote).multilineTextAlignment(.center).foregroundStyle(.secondary)
         }
         .padding()

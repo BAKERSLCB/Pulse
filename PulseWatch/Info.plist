@@ -5,7 +5,7 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>$(DEVELOPMENT_LANGUAGE)</string>
     <key>CFBundleDisplayName</key>
-    <string>Pulse</string>
+    <string>Absolutely</string>
     <key>CFBundleExecutable</key>
     <string>$(EXECUTABLE_NAME)</string>
     <key>CFBundleIdentifier</key>
@@ -31,11 +31,11 @@
     <!-- HealthKit must be authorized on the watch itself; these strings back
          the on-watch permission sheet. -->
     <key>NSHealthShareUsageDescription</key>
-    <string>Pulse reads your heart rate and active energy during a workout to show live effort on your wrist.</string>
+    <string>Absolutely reads your heart rate and active energy during a workout to show live effort on your wrist.</string>
     <key>NSHealthUpdateUsageDescription</key>
-    <string>Pulse saves your workout with its heart rate and calorie samples to Apple Health.</string>
+    <string>Absolutely saves your workout with its heart rate and calorie samples to Apple Health.</string>
     <key>WKCompanionAppBundleIdentifier</key>
-    <string>au.com.codeheroes.pulse</string>
+    <string>$(PULSE_BUNDLE_ID)</string>
     <key>UISupportedInterfaceOrientations</key>
     <array>
         <string>UIInterfaceOrientationPortrait</string>
