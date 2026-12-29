@@ -155,8 +155,8 @@ final class ActiveWorkoutFlowTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["summary.saveError"].exists
                       || app.otherElements["summary.saveError"].exists)
         app.buttons["summary.done"].tap()                            // retry succeeds
-        // Back on Today, which has no Start button if the workout was today's. Query a concrete element rather than the TabBar container,
-        // which can be slow to re-expose after the takeover on a loaded runner.
+        // Back on Today, which has no Start button if the workout was today's. Query
+        // the greeting rather than the TabBar container, which can be slow to re-expose after the takeover on a loaded runner.
         XCTAssertTrue(app.staticTexts["today.greeting"].waitForExistence(timeout: 15))
     }
 
@@ -436,8 +436,8 @@ final class ActiveWorkoutFlowTests: XCTestCase {
         }
         XCTAssertTrue(app.buttons["summary.done"].waitForExistence(timeout: 5))
         app.buttons["summary.done"].tap()
-        // Today has no Start button if the workout was today's. Query the greeting rather than the TabBar container, which
-        // can be slow to re-expose after the takeover on a loaded runner.
+        // Today has no Start button if the workout was today's. Query the greeting
+        // rather than the TabBar container, which can be slow to re-expose after the takeover on a loaded runner.
         XCTAssertTrue(app.staticTexts["today.greeting"].waitForExistence(timeout: 15))
     }
 
