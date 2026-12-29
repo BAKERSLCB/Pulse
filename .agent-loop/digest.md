@@ -2,6 +2,12 @@
 
 Append-only log of merges and holds. Most recent first.
 
+## 2026-12-29 — MERGED — Add a sign-in screen (PR #158)
+
+[PR 158](https://github.com/ch-leon/Pulse/pull/158) signs in to the existing account with its email and password. High risk, because it changes how login works. Merged with the owner's approval after an independent review. Its checks passed on 25 December, before the later changes on main. Nobody has signed in on a phone yet; the first TestFlight build is the trial. No stored data changes.
+
+**Revert:** `git revert 54d67a380ec82c9d3252b1b4b98c628156ccfebd`
+
 ## 2026-12-29 — MERGED — Count per-hand loads and sets to failure (PR #156)
 
 [PR 156](https://github.com/ch-leon/Pulse/pull/156) covers part of #114. High risk, because it touches the data layer. Merged with the owner's approval. Two fresh-context reviews: one found the Records calculator opening on the per-hand weight, which was fixed before merging, along with smaller label fixes. Not tried on a device. No stored data changes. Undo with `git revert` of the PR #156 squash commit.
