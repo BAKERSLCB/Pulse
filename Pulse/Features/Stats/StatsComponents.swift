@@ -35,7 +35,7 @@ struct FilterChip: View {
     }
 }
 
-/// Back chevron + STATS eyebrow + inert overflow glyph.
+/// Back chevron + STATS eyebrow.
 struct StatsTopBar: View {
     let onBack: () -> Void
     @Environment(Theme.self) private var theme
@@ -48,9 +48,7 @@ struct StatsTopBar: View {
             Spacer()
             StatLabel("STATS")
             Spacer()
-            Image(systemName: "ellipsis")
-                .foregroundStyle(theme.inkSoft)
-                .accessibilityIdentifier("stats.overflow")   // inert per product decision
+            Image(systemName: "chevron.left").hidden()   // balances Back, so the title stays centred
         }
     }
 }

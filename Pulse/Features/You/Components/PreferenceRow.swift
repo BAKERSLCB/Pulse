@@ -24,6 +24,7 @@ struct PreferenceValueRow: View {
         }
         .padding(.horizontal, theme.spacing[3])
         .padding(.vertical, theme.spacing[2])
+        .contentShape(Rectangle())   // the gap between label and value is tappable too
     }
 }
 

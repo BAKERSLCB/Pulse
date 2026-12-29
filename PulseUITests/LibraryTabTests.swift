@@ -27,6 +27,27 @@ final class LibraryTabTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Bench Press"].waitForExistence(timeout: 5))
     }
 
+    func testSearchFindsAnExerciseAndClears() {
+        let app = openLibrary()
+        let field = app.textFields["library.search"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("bench")
+        XCTAssertTrue(app.buttons["library.exercise.Bench Press"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["folder.Push Pull Legs"].exists)
+        app.buttons["library.search.clear"].tap()
+        XCTAssertTrue(app.buttons["folder.Push Pull Legs"].waitForExistence(timeout: 5))
+    }
+
+    func testRecentWorkoutOpensItsSession() {
+        let app = openLibrary()
+        let recent = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'recent.'")).firstMatch
+        XCTAssertTrue(recent.waitForExistence(timeout: 5))
+        for _ in 0..<5 where !recent.isHittable { app.swipeUp() }
+        recent.tap()
+        XCTAssertTrue(app.buttons["session.back"].waitForExistence(timeout: 5))
+    }
+
     // AC5 — tapping a folder opens its detail screen.
     func testFolderOpensDetail() {
         let app = openLibrary()

@@ -1153,9 +1153,7 @@ final class ActiveWorkoutModel {
     }
 
     private func apply(_ groups: [HistoricSetGroup], for key: WorkoutSetup, step: WorkoutStep) {
-        let baseline = ProgressionBaseline.choose(from: groups.compactMap { ownSets(in: $0, forExercise: step.exIdx) },
-                                                  workoutID: workout.id,
-                                                  position: position(forExercise: step.exIdx), now: startedAt)
+        let baseline = self.baseline(from: groups, step: step)
         targetLoaded = true
         targetHistory = baseline?.group
         targetHistoryNote = baseline?.note
@@ -1163,6 +1161,28 @@ final class ActiveWorkoutModel {
         let last = baseline?.group.sets ?? []
         lastWorkingWeights[key] = Self.topWorkingWeight(in: last)
         currentSuggestion = suggestion(forStep: step, history: last, daysSince: baseline?.daysSinceTrained)
+    }
+
+    private func baseline(from groups: [HistoricSetGroup], step: WorkoutStep) -> ProgressionBaseline? {
+        ProgressionBaseline.choose(from: groups.compactMap { ownSets(in: $0, forExercise: step.exIdx) },
+                                   workoutID: workout.id,
+                                   position: position(forExercise: step.exIdx), now: startedAt)
+    }
+
+    /// The reps and weight the next set will open with, so plates can be changed
+    /// during the rest. Until its history has loaded this is the best known weight.
+    var nextTarget: (reps: Int, weight: Double)? {
+        guard let i = nextStepIndex else { return nil }
+        let step = steps[i]
+        let sets = workout.exercises[step.exIdx].sets
+        let reps = step.setIdx < sets.count ? sets[step.setIdx].reps : 0
+        guard let groups = targetGroups[setup(for: step.exIdx)] else { return (reps, plannedWeight(forStepIndex: i)) }
+        let baseline = self.baseline(from: groups, step: step)
+        let last = baseline?.group.sets ?? []
+        if let next = suggestion(forStep: step, history: last, daysSince: baseline?.daysSinceTrained) {
+            return (next.reps, next.weight)
+        }
+        return (reps, plannedWeight(forStepIndex: i, lastWorking: Self.topWorkingWeight(in: last)))
     }
 
     /// The setup's recent sessions, fetched at most once per workout. A set and the
@@ -1367,6 +1387,10 @@ final class ActiveWorkoutModel {
     /// variation. A temporary swap back to the original selection can use it again.
     func plannedWeight(forStepIndex i: Int) -> Double {
         guard steps.indices.contains(i) else { return 0 }
+        return plannedWeight(forStepIndex: i, lastWorking: lastWorkingWeights[setup(for: steps[i].exIdx)])
+    }
+
+    private func plannedWeight(forStepIndex i: Int, lastWorking: Double?) -> Double {
         if i == stepIdx, let suggested = currentSuggestion?.weight { return suggested }
         let step = steps[i]
         let key = setup(for: step.exIdx)
@@ -1384,7 +1408,7 @@ final class ActiveWorkoutModel {
             .filter { key.matches($0) && $0.type == .working && $0.weight > 0 }
             .max { $0.order < $1.order }?
             .weight
-        let seed = inSession ?? lastWorkingWeights[key] ?? 0
+        let seed = inSession ?? lastWorking ?? 0
         return selectedMachine(for: step.exIdx)?.selectable(seed) ?? seed
     }
 

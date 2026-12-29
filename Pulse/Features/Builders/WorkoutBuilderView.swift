@@ -257,7 +257,6 @@ struct WorkoutBuilderView: View {
     private func exerciseRow(idx: Int, item: BuilderExercise) -> some View {
         let inSuperset = item.supersetGroup != nil
         HStack(spacing: theme.spacing[2]) {
-            Image(systemName: "line.3.horizontal").foregroundStyle(theme.inkFaint)
             BuilderBadge(text: badgeText(idx: idx, item: item), tinted: inSuperset)
             Button { model.editingItemID = item.id } label: {
                 VStack(alignment: .leading, spacing: 2) {

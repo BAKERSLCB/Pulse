@@ -52,4 +52,6 @@ struct UserSettings: Codable, Equatable {
 
     /// "90s" — display value for the Default rest timer row.
     var restTimerLabel: String { "\(defaultRestSeconds)s" }
+    /// Offered in You. The database accepts 15 to 600 seconds.
+    static let restChoices = [45, 60, 90, 120, 150, 180, 240, 300]
 }

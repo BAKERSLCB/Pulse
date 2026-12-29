@@ -6,12 +6,12 @@ import SwiftUI
 /// Pass `failure: true` to render `∞`.
 struct Lockup: View {
     let value: String          // the numeral, e.g. "7"
-    var top: String = ""       // eyebrow (Geist Mono), defaults to accent2
+    var top: String = ""       // eyebrow (Geist Mono), defaults to onAccent
     var bottom: String = ""    // sub-label (Hanken bold)
     var size: CGFloat = 116    // numeral point size
     var failure: Bool = false
     var numeralColor: Color? = nil   // defaults to onAccent
-    var topColor: Color? = nil       // defaults to accent2
+    var topColor: Color? = nil       // defaults to onAccent (accent2 is unreadable on accent)
     var bottomColor: Color? = nil    // defaults to numeralColor
 
     @Environment(Theme.self) private var theme
@@ -38,7 +38,7 @@ struct Lockup: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(top)
                         .pulseStyle(.eyebrow)
-                        .foregroundStyle(topColor ?? theme.accent2)
+                        .foregroundStyle(topColor ?? theme.onAccent)
                         .padding(.top, size * 0.08)
                     Text(bottom)
                         .font(PulseFont.hanken("HankenGrotesk-ExtraBold",

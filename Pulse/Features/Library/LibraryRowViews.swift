@@ -39,11 +39,12 @@ struct LibraryProgramRow: View {
     }
 }
 
-/// One recent-workout row (display-only in this release).
+/// One recent-workout row; opens that session.
 struct RecentRow: View {
     let workout: WorkoutSummary
+    let onTap: () -> Void
     var body: some View {
-        LibraryRow(content: { RowNameBlock(name: workout.name, sub: workout.sub) })
+        LibraryRow(onTap: onTap, content: { RowNameBlock(name: workout.name, sub: workout.sub) })
             .accessibilityIdentifier("recent.\(workout.id)")
     }
 }

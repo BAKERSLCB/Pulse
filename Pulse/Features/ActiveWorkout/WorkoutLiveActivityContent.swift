@@ -54,6 +54,8 @@ enum WorkoutLiveActivityContent {
         guard step.setIdx < sets.count else { return (nil, nil) }
         let spec = sets[step.setIdx]
         if spec.type == .failure { return (nil, nil) }
+        // The weight the rest screen shows for the same set.
+        if stepIndex == model.nextStepIndex { return (spec.reps, model.nextTarget?.weight) }
         return (spec.reps, model.plannedWeight(forStepIndex: stepIndex))
     }
 }
