@@ -130,11 +130,9 @@ struct PersonalRecordsView: View {
                         .pulseStyle(.rowName)
                         .foregroundStyle(theme.onAccent.opacity(0.85))
                 }
-                // Per the design, the rep numeral is an intentional accent-2 figure
-                // (not "small highlight text") even on the accent card.
                 Text("×\(pr.reps)")
                     .pulseStyle(.numeralLG)
-                    .foregroundStyle(theme.accent2)
+                    .foregroundStyle(theme.onAccent)
             }
             Text(WeightFormat.estimatedOneRepMax(pr.estimatedOneRepMax, convention: pr.loadConvention, unit: weightUnit))
                 .pulseStyle(.eyebrow)

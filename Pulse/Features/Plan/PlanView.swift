@@ -3,6 +3,7 @@ import SwiftUI
 struct PlanView: View {
     @Environment(Theme.self) private var theme
     @Environment(RepositoryContainer.self) private var repos
+    @Environment(\.scenePhase) private var scenePhase
     @State private var model: PlanModel?
     var onStartWorkout: () -> Void = {}
 
@@ -25,6 +26,12 @@ struct PlanView: View {
             m.onStartWorkout = onStartWorkout
             model = m
             await m.load()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await model?.loadIfDayChanged() } }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+            Task { await model?.loadIfDayChanged() }
         }
     }
 

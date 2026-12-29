@@ -12,6 +12,9 @@ final class LibraryModel: FolderDeleting {
     private(set) var topWorkouts: [Workout] = []
     private(set) var topPrograms: [Program] = []
     private(set) var recentWorkouts: [WorkoutSummary] = []
+    /// Every workout, including those filed in folders. Search covers them all.
+    private(set) var allWorkouts: [Workout] = []
+    var query = ""
     private(set) var catalog: [MuscleGroupCatalog] = []
     /// The catalog as loaded, before projection — the exercise editor needs real
     /// `Exercise` values to warn about a duplicate name.
@@ -64,6 +67,22 @@ final class LibraryModel: FolderDeleting {
             && (!showsRecent || recentWorkouts.isEmpty)
     }
 
+    // MARK: - Search
+
+    var isSearching: Bool { !searchWords.isEmpty }
+    private var searchWords: [Substring] { query.split(whereSeparator: \.isWhitespace) }
+    var foundWorkouts: [Workout] { allWorkouts.filter { matches($0.name) } }
+    var foundExercises: [CatalogExercise] {
+        catalog.flatMap { group in
+            group.items.filter { matches("\($0.name) \($0.equipment) \(group.muscle)") }
+        }
+    }
+
+    /// Every word typed must appear, in any order.
+    private func matches(_ text: String) -> Bool {
+        searchWords.allSatisfy { text.localizedStandardContains($0) }
+    }
+
     func load() async {
         loadState = .loading
         do {
@@ -76,12 +95,13 @@ final class LibraryModel: FolderDeleting {
             self.folders = contents.folders.map(Self.project)
             self.topWorkouts = contents.workouts
             self.topPrograms = contents.programs
+            self.allWorkouts = workouts
             self.recentWorkouts = Self.recent(sessions, workouts: workouts)
             self.catalogExercises = exercises
             self.catalog = Self.group(exercises, prIDs: prIDs)
             self.loadState = .loaded
         } catch {
-            self.folders = []; self.topWorkouts = []; self.topPrograms = []
+            self.folders = []; self.topWorkouts = []; self.topPrograms = []; self.allWorkouts = []
             self.recentWorkouts = []; self.catalog = []; self.catalogExercises = []
             self.loadState = .error
         }

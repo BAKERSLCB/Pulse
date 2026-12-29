@@ -97,14 +97,37 @@ struct RestView: View {
                     .font(.subheadline.bold()).foregroundStyle(theme.ink)
             }
             Spacer()
-            Text(set?.type == .failure ? "∞" : "\(set?.reps ?? 0)")
-                .font(.title.bold()).foregroundStyle(theme.accent)
+            VStack(alignment: .trailing) {
+                Text(upNextLoad(isFailure: set?.type == .failure))
+                    .font(.title3.bold()).foregroundStyle(theme.accent)
+                    .accessibilityIdentifier("rest.upNext.load")
+                if let each = eachSide(next) {
+                    Text(each).pulseStyle(.monoLabel).foregroundStyle(theme.inkSoft)
+                }
+            }
         }
         .padding(theme.spacing[2])
         .overlay(RoundedRectangle(cornerRadius: theme.radiusCard).strokeBorder(theme.accent, lineWidth: 2))
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("rest.upNext")
     }
 
+    /// "60 kg × 10", or just the reps when there is no weight to show.
+    private func upNextLoad(isFailure: Bool) -> String {
+        guard let target = model.nextTarget else { return "" }
+        let reps = isFailure ? "∞" : "\(target.reps)"
+        guard target.weight > 0 else { return isFailure ? reps : "\(reps) reps" }
+        return "\(WeightFormat.weight(target.weight, unit: model.units)) × \(reps)"
+    }
+
+    private func eachSide(_ next: WorkoutStep) -> String? {
+        guard let weight = model.nextTarget?.weight, weight > 0 else { return nil }
+        switch model.setup(for: next.exIdx).convention {
+        case .total: return nil
+        case .perHand: return "EACH HAND"
+        case .perLeg: return "EACH LEG"
+        }
+    }
 }
 
 #Preview {

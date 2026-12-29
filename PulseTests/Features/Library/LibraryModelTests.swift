@@ -96,6 +96,28 @@ final class LibraryModelTests: XCTestCase {
         XCTAssertFalse(model.isFilteredEmpty)
     }
 
+    func testSearchFindsWorkoutsInFoldersAndExercises() async throws {
+        let store = MockStore(seeded: true)
+        let model = makeModel(store: store)
+        await model.load()
+        XCTAssertFalse(model.isSearching)
+
+        let filed = try XCTUnwrap(store.allWorkouts.first { w in !model.topWorkouts.contains { $0.id == w.id } }
+                                  ?? store.allWorkouts.first)
+        model.query = filed.name.uppercased()
+        XCTAssertTrue(model.isSearching)
+        XCTAssertTrue(model.foundWorkouts.contains { $0.id == filed.id })
+
+        model.query = " press  bench "
+        XCTAssertTrue(model.foundExercises.contains { $0.name == "Bench Press" })
+        XCTAssertFalse(model.foundExercises.contains { $0.name == "Back Squat" })
+
+        model.query = "zzzz"
+        XCTAssertTrue(model.foundWorkouts.isEmpty && model.foundExercises.isEmpty)
+        model.query = "   "
+        XCTAssertFalse(model.isSearching)
+    }
+
     func testPresentAndDismissCreate() {
         let model = makeModel(store: MockStore(seeded: false))
         model.presentCreate()

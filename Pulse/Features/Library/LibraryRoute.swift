@@ -8,6 +8,7 @@ enum LibraryRoute: Hashable {
     case programDetail(programID: UUID, name: String)
     case folderDetail(folderID: UUID, name: String)
     case workoutDetail(id: UUID, name: String)
+    case sessionDetail(id: UUID)
     case createWizard
     case workoutEditor(id: UUID)
     case routineBuilder
@@ -27,6 +28,7 @@ enum LibraryRoute: Hashable {
         case .programDetail(let id, _): return "program:\(id)"
         case .folderDetail(let id, _): return "folder:\(id)"
         case .workoutDetail(let id, _): return "workoutDetail:\(id)"
+        case .sessionDetail(let id): return "session:\(id)"
         case .createWizard:           return "wizard:workout"
         case .workoutEditor(let id):  return "editor:\(id)"
         case .routineBuilder:         return "builder:routine"
