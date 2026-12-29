@@ -34,8 +34,8 @@ final class SignInModel {
         switch error as? LoginError {
         case .wrongDetails: "That email and password don't match. Check both and try again."
         case .tooManyTries: "Too many tries. Wait a few minutes, then try again."
-        case .noConnection: "Pulse couldn't connect. Check your connection and try again."
-        case .unavailable, nil: "Pulse couldn't sign you in. Try again in a few minutes."
+        case .noConnection: "Absolutely couldn't connect. Check your connection and try again."
+        case .unavailable, nil: "Absolutely couldn't sign you in. Try again in a few minutes."
         }
     }
 }

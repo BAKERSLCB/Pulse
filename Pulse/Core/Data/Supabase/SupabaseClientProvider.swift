@@ -42,7 +42,7 @@ final class AnonymousRequestBlocker: URLProtocol {
     override func startLoading() {
         // Some screens show this text. Being offline is the usual cause.
         client?.urlProtocol(self, didFailWithError: URLError(.userAuthenticationRequired, userInfo: [
-            NSLocalizedDescriptionKey: "Pulse couldn't confirm your login. Check your connection and try again."]))
+            NSLocalizedDescriptionKey: "Absolutely couldn't confirm your login. Check your connection and try again."]))
     }
 
     override func stopLoading() {}

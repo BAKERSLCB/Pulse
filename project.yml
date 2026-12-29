@@ -9,7 +9,7 @@ settings:
     SWIFT_VERSION: "5"
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
-    # On-device signing — Leon Creed-Baker Personal Team. Lives here so it
+    # Signing team (paid since December 2026). Lives here so it
     # survives `xcodegen generate` (Xcode-UI signing changes get overwritten).
     CODE_SIGN_STYLE: Automatic
     DEVELOPMENT_TEAM: 5N3GNH647D
@@ -39,6 +39,8 @@ targets:
         # "Stamp build" postBuildScript below (read back in the You footer).
         GitCommit: unknown
         BuildDate: unknown
+        # The name under the icon. "Pulse" stays as the name in the code.
+        CFBundleDisplayName: Absolutely
         UILaunchScreen: {}
         # Pulse only encrypts through HTTPS, which Apple exempts. Without this answer,
         # every TestFlight upload waits for someone to give it by hand.
@@ -48,8 +50,8 @@ targets:
         UIUserInterfaceStyle: Dark
         NSSupportsLiveActivities: true
         # HealthKit (Apple Health integration): read steps + bodyweight, write workouts + bodyweight.
-        NSHealthShareUsageDescription: Pulse reads your step count and bodyweight from Apple Health to show your daily activity and track progress.
-        NSHealthUpdateUsageDescription: Pulse saves completed workouts and bodyweight entries to Apple Health so they appear in the Health app and contribute to your Activity rings.
+        NSHealthShareUsageDescription: Absolutely reads your step count and bodyweight from Apple Health to show your daily activity and track progress.
+        NSHealthUpdateUsageDescription: Absolutely saves completed workouts and bodyweight entries to Apple Health so they appear in the Health app and contribute to your Activity rings.
         UIAppFonts:
           - HankenGrotesk-Regular.ttf
           - HankenGrotesk-Medium.ttf
