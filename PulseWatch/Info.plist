@@ -35,7 +35,7 @@
     <key>NSHealthUpdateUsageDescription</key>
     <string>Pulse saves your workout with its heart rate and calorie samples to Apple Health.</string>
     <key>WKCompanionAppBundleIdentifier</key>
-    <string>au.com.codeheroes.pulse</string>
+    <string>$(PULSE_BUNDLE_ID)</string>
     <key>UISupportedInterfaceOrientations</key>
     <array>
         <string>UIInterfaceOrientationPortrait</string>

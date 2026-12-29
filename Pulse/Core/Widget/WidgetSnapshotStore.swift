@@ -5,7 +5,8 @@ import Foundation
 /// week that isn't exactly 7 cells) degrades to the sample rather than crashing
 /// the extension. Cross-compiled into both targets.
 struct WidgetSnapshotStore {
-    static let appGroup = "group.au.com.codeheroes.pulse"
+    /// Set from `PULSE_APP_GROUP` in project.yml, like the entitlements.
+    static let appGroup = Bundle.main.object(forInfoDictionaryKey: "PulseAppGroup") as? String
     private static let key = "widget-snapshot"
     private let defaults: UserDefaults
 
