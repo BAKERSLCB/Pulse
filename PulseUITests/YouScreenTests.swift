@@ -72,7 +72,7 @@ final class YouScreenTests: XCTestCase {
         let app = launchOnYou()
         let row = app.buttons["you.restTimer"]
         XCTAssertTrue(row.waitForExistence(timeout: 5))
-        for _ in 0..<5 where !row.isHittable { app.swipeUp() }
+        app.swipeUp()   // clear of the tab bar
         row.tap()
         let choice = app.buttons["150s"]
         XCTAssertTrue(choice.waitForExistence(timeout: 5))
