@@ -35,7 +35,7 @@ struct TodayHeroCard: View {
         HStack(alignment: .top, spacing: theme.spacing[4]) {
             PosterNumeral(value: card.exerciseCount, size: 72, color: theme.onAccent)
             VStack(alignment: .leading, spacing: theme.spacing[0]) {
-                Eyebrow(card.dayLabel, color: theme.onAccent.opacity(0.85))
+                Eyebrow(card.numberLabel, color: theme.onAccent.opacity(0.85))
                 Text(card.name)
                     .pulseStyle(.h2)
                     .foregroundStyle(theme.onAccent)

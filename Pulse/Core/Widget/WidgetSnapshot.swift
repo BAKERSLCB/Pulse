@@ -14,18 +14,26 @@ struct WidgetSnapshot: Codable, Equatable {
     var palette: String                 // Palette.rawValue — "coastal" | "mint"
     var generatedAt: Date
     var programLabel: String?           // "PPL" — nil if no program
-    var dayLabel: String?               // "Day 23"
+    var dayLabel: String?               // "Workout 23"
     var todayWorkoutName: String?       // nil = rest / no workout today
     var exerciseCount: Int?             // nil on a rest day
     var week: [WeekCellSnapshot]        // exactly 7 when valid
     var streak: Int
     var startRoute: String              // deep link the widget taps into
+    /// Today's workout is logged. Older builds didn't save it.
+    var workoutDone: Bool?
 
     /// Completed days this week.
     var doneCount: Int { week.filter { $0.state == "done" }.count }
     /// Planned (non-rest) days — matches the Today progress rule.
     var plannedCount: Int { week.filter { $0.state != "rest" }.count }
     var isRestDay: Bool { todayWorkoutName == nil }
+    /// The line above the workout, and what stands in for it when there is none.
+    var eyebrow: String {
+        guard isRestDay else { return "TODAY · \(programLabel ?? "")" }
+        return workoutDone == true ? "TODAY · LOGGED" : "REST DAY"
+    }
+    var noWorkoutMessage: String { workoutDone == true ? "Workout logged." : "Recover." }
     /// A corrupt/partial week (not exactly 7 cells) is treated as invalid → fallback.
     var hasValidWeek: Bool { week.count == 7 }
 
@@ -37,6 +45,7 @@ struct WidgetSnapshot: Codable, Equatable {
         copy.todayWorkoutName = nil
         copy.exerciseCount = nil
         copy.dayLabel = nil
+        copy.workoutDone = nil
         copy.programLabel = nil
         copy.startRoute = WidgetDeepLink.today.url.absoluteString
         return copy
@@ -51,7 +60,7 @@ extension WidgetSnapshot {
         palette: "coastal",
         generatedAt: Date(timeIntervalSinceReferenceDate: 800_000_000),
         programLabel: "PPL",
-        dayLabel: "Day 23",
+        dayLabel: "Workout 23",
         todayWorkoutName: "Chest & Tris",
         exerciseCount: 7,
         week: [

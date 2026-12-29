@@ -7,5 +7,7 @@ import Foundation
 /// header and NavRow sub-counts render.
 protocol UserRepository {
     func currentProfile() async throws -> UserProfile
+    /// Changes the name shown on Today and You.
+    func saveDisplayName(_ name: String) async throws
     func profileSummary() async throws -> ProfileStats
 }

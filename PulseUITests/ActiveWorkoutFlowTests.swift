@@ -155,9 +155,9 @@ final class ActiveWorkoutFlowTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["summary.saveError"].exists
                       || app.otherElements["summary.saveError"].exists)
         app.buttons["summary.done"].tap()                            // retry succeeds
-        // Back on Today: query a concrete element rather than the TabBar container,
-        // which can be slow to re-expose after the takeover on a loaded runner.
-        XCTAssertTrue(app.buttons["today.hero.start"].waitForExistence(timeout: 15))
+        // Back on Today, which has no Start button if the workout was today's. Query
+        // the greeting rather than the TabBar container, which can be slow to re-expose after the takeover on a loaded runner.
+        XCTAssertTrue(app.staticTexts["today.greeting"].waitForExistence(timeout: 15))
     }
 
     /// Finish a workout whose first save fails, and wait for the error.
@@ -189,7 +189,7 @@ final class ActiveWorkoutFlowTests: XCTestCase {
         XCTAssertTrue(app.wait(for: .runningBackground, timeout: 20)
                       || app.state == .runningBackgroundSuspended)
         app.activate()
-        XCTAssertTrue(app.buttons["today.hero.start"].waitForExistence(timeout: 40))
+        XCTAssertTrue(app.staticTexts["today.greeting"].waitForExistence(timeout: 40))
         XCTAssertFalse(app.buttons["today.pendingSync"].exists)
     }
 
@@ -436,9 +436,9 @@ final class ActiveWorkoutFlowTests: XCTestCase {
         }
         XCTAssertTrue(app.buttons["summary.done"].waitForExistence(timeout: 5))
         app.buttons["summary.done"].tap()
-        // Query a concrete Today element rather than the TabBar container, which
-        // can be slow to re-expose after the takeover on a loaded runner.
-        XCTAssertTrue(app.buttons["today.hero.start"].waitForExistence(timeout: 15))
+        // Today has no Start button if the workout was today's. Query the greeting
+        // rather than the TabBar container, which can be slow to re-expose after the takeover on a loaded runner.
+        XCTAssertTrue(app.staticTexts["today.greeting"].waitForExistence(timeout: 15))
     }
 
     // BAK-72 — swapping to a multi-variation exercise lets you pick the variation,

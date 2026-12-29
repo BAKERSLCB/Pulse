@@ -7,14 +7,23 @@ import Supabase
 struct SupabaseUserRepository: UserRepository {
     let client: SupabaseClient
 
+    /// Where the login's own details hold the chosen name.
+    private static let nameKey = "name"
+
     func currentProfile() async throws -> UserProfile {
         let user = try await client.auth.session.user
         let email = user.email ?? ""
-        let displayName = email.split(separator: "@").first.map { String($0).capitalized } ?? "Athlete"
+        let displayName = user.userMetadata[Self.nameKey]?.stringValue
+            ?? email.split(separator: "@").first.map { String($0).capitalized } ?? "Athlete"
         let program = try? await SupabaseProgramRepository(client: client).activeProgram()
         return UserProfile(displayName: displayName,
                            memberSince: user.createdAt,
                            programLabel: program?.name ?? "—")
+    }
+
+    func saveDisplayName(_ name: String) async throws {
+        // Also updates the stored login, which `currentProfile` reads.
+        _ = try await client.auth.update(user: UserAttributes(data: [Self.nameKey: .string(name)]))
     }
 
     func profileSummary() async throws -> ProfileStats {

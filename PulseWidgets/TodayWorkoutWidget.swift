@@ -50,17 +50,17 @@ private struct WorkoutLockup: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(snapshot.isRestDay ? "REST DAY" : "TODAY · \(snapshot.programLabel ?? "")")
+            Text(snapshot.eyebrow)
                 .font(.laLabel(10))
                 .foregroundStyle(theme.onAccent.opacity(0.85))
             Spacer(minLength: 4)
             if snapshot.isRestDay {
-                Text("Recover.").font(.laName(nameSize)).foregroundStyle(theme.onAccent)
+                Text(snapshot.noWorkoutMessage).font(.laName(nameSize)).foregroundStyle(theme.onAccent)
             } else {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text("\(snapshot.exerciseCount ?? 0)")
                         .font(.laNumeral(numeralSize)).foregroundStyle(theme.onAccent)
-                    Text("EXERCISES")
+                    Text(snapshot.exerciseCount == 1 ? "EXERCISE" : "EXERCISES")
                         .font(.laLabel(9)).foregroundStyle(theme.onAccent.opacity(0.85))
                 }
                 Text(snapshot.todayWorkoutName ?? "")
@@ -163,10 +163,10 @@ private struct AccessoryRectangularView: View {
     let snapshot: WidgetSnapshot
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(snapshot.isRestDay ? "REST DAY" : "TODAY · \(snapshot.programLabel ?? "")")
+            Text(snapshot.eyebrow)
                 .font(.headline).widgetAccentable()
             Text(snapshot.isRestDay
-                 ? "Recover."
+                 ? snapshot.noWorkoutMessage
                  : "\(snapshot.todayWorkoutName ?? "") · \(snapshot.exerciseCount ?? 0) EX")
                 .lineLimit(2)
         }

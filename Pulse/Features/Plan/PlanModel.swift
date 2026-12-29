@@ -88,7 +88,11 @@ final class PlanModel {
         do {
             let workouts = try await workoutRepo.fetchWorkouts()
             cycle = try await rollingCycles?.load()
-            let synced = cycle == nil ? [] : try await sessions?.fetchSessions(limit: nil) ?? []
+            // A cycle can't be planned without the history. Any other plan still shows
+            // when it fails to load, without its completed days.
+            let synced: [WorkoutSession]
+            if cycle != nil { synced = try await sessions?.fetchSessions(limit: nil) ?? [] }
+            else { synced = (try? await sessions?.fetchSessions(limit: nil)) ?? [] }
             history = WorkoutSession.mergingBuffered(bufferedSessions(), into: synced)
             workoutNames = Dictionary(workouts.map { ($0.id, $0.name) },
                                       uniquingKeysWith: { lhs, _ in lhs })

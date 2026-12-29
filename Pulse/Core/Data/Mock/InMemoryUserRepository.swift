@@ -4,11 +4,12 @@ import Foundation
 /// (`Alex Mason · Member since Feb 2024 · PPL`; streak 27, 183 sessions, 2.1M kg,
 /// 8 lifts tracked). Offers a controllable failure mode and an empty/new-user
 /// variant so the You model's edge cases are testable.
-struct InMemoryUserRepository: UserRepository {
+final class InMemoryUserRepository: UserRepository {
     enum Variant { case sample, emptyUser }
 
     let shouldFail: Bool
     let variant: Variant
+    private var savedName: String?
 
     init(shouldFail: Bool = false, variant: Variant = .sample) {
         self.shouldFail = shouldFail
@@ -19,14 +20,19 @@ struct InMemoryUserRepository: UserRepository {
         if shouldFail { throw RepositoryError.forced }
         switch variant {
         case .emptyUser:
-            return UserProfile(displayName: "", memberSince: Date(), programLabel: "—")
+            return UserProfile(displayName: savedName ?? "", memberSince: Date(), programLabel: "—")
         case .sample:
             var components = DateComponents()
             components.year = 2024; components.month = 2; components.day = 1
             let memberSince = Calendar.current.date(from: components) ?? Date()
-            return UserProfile(displayName: "Alex Mason",
+            return UserProfile(displayName: savedName ?? "Alex Mason",
                                memberSince: memberSince, programLabel: "PPL")
         }
+    }
+
+    func saveDisplayName(_ name: String) async throws {
+        if shouldFail { throw RepositoryError.forced }
+        savedName = name
     }
 
     func profileSummary() async throws -> ProfileStats {

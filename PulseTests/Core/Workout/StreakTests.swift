@@ -79,6 +79,13 @@ final class StreakTests: XCTestCase {
                        "Monday was missed")
     }
 
+    func testATrainedUnplannedDayDoesNotExtendTheStreak() {
+        var push = upper
+        push.weekdays = [1, 3, 5]
+        let sessions = [15, 16, 17].map { session($0) }     // Tuesday is an extra
+        XCTAssertEqual(streak(workouts: [push], sessions: sessions, asOf: june(18)), 2)
+    }
+
     // MARK: Dated entries
 
     func testDatedEntriesCountHonouredDaysAndIgnoreRest() {

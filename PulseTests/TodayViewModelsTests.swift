@@ -10,10 +10,10 @@ final class TodayViewModelsTests: XCTestCase {
     func testTodayWorkoutCardHoldsFields() {
         let card = TodayWorkoutCard(
             workoutID: UUID(),
-            programLabel: "PPL", week: 4, day: 23,
+            programLabel: "PPL", number: 23,
             name: "Chest & Tris", exerciseCount: 7, estimatedMinutes: 60)
         XCTAssertEqual(card.programLabel, "PPL")
-        XCTAssertEqual(card.day, 23)
+        XCTAssertEqual(card.number, 23)
         XCTAssertEqual(card.exerciseCount, 7)
         XCTAssertEqual(card.estimatedMinutes, 60)
     }
@@ -21,13 +21,20 @@ final class TodayViewModelsTests: XCTestCase {
     func testTodayWorkoutCardComputesLabels() {
         let card = TodayWorkoutCard(
             workoutID: UUID(),
-            programLabel: "PPL", week: 4, day: 23,
+            programLabel: "PPL", number: 23,
             name: "Chest & Tris", exerciseCount: 7, estimatedMinutes: 60)
-        XCTAssertEqual(card.eyebrow, "TODAY · PPL · WEEK 4")
-        XCTAssertEqual(card.dayLabel, "Day 23")
+        XCTAssertEqual(card.eyebrow, "TODAY · PPL")
+        XCTAssertEqual(card.numberLabel, "Workout 23")
         // Duration is formatted from the structured minutes at the projection layer.
         XCTAssertEqual(card.est, "~60 min")
         XCTAssertEqual(card.footerEyebrow, "7 EXERCISES · ~60 MIN")
+    }
+
+    func testOneExerciseIsSingular() {
+        let card = TodayWorkoutCard(
+            workoutID: UUID(), programLabel: "PPL", number: 1,
+            name: "Test 1", exerciseCount: 1, estimatedMinutes: 9)
+        XCTAssertEqual(card.footerEyebrow, "1 EXERCISE · ~9 MIN")
     }
 
     func testWeekCellsHaveDistinctIdentityEvenWhenContentRepeats() {

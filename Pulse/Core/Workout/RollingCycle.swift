@@ -29,6 +29,7 @@ struct RollingCycle: Codable, Equatable {
         return remaining.first
     }
 
+    /// The plan from the day the cycle starts. `ScheduleResolver` handles earlier days.
     func plan(on date: Date, today: Date, entry: DayPlan?, workouts: [Workout],
               sessions: [WorkoutSession], calendar: Calendar) -> DayPlan? {
         let completed = sessions.filter {
@@ -39,9 +40,6 @@ struct RollingCycle: Codable, Equatable {
             return .done(performed.id)
         }
         if let entry { return entry }
-        guard calendar.startOfDay(for: date) >= calendar.startOfDay(for: startedAt) else {
-            return ScheduleResolver.plan(for: date, entry: nil, workouts: workouts, calendar: calendar)
-        }
         if let session = completed.first { return .done(session.id) }
         if restWeekdays.contains(ScheduleResolver.appWeekday(of: date, calendar: calendar)) { return .rest }
         // Future cycle workouts have no fixed dates. Only Today receives the next slot.

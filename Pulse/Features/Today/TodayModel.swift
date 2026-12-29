@@ -53,8 +53,7 @@ final class TodayModel {
     /// Most recent in-flight load, so a newer load supersedes an older one.
     private var inFlightLoad: Task<Void, Never>?
 
-    init(programs: any ProgramRepository,
-         workouts: any WorkoutRepository,
+    init(workouts: any WorkoutRepository,
          stats: any StatsRepository,
          schedule: any ScheduleRepository,
          sessions: any SessionRepository,
@@ -68,7 +67,7 @@ final class TodayModel {
          onOpenSession: @escaping (UUID) -> Void = { _ in },
          onSnapshot: @escaping (TodaySnapshot) -> Void = { _ in }) {
         self.composer = TodaySnapshotComposer(
-            programs: programs, workouts: workouts, stats: stats,
+            workouts: workouts, stats: stats,
             schedule: schedule, sessions: sessions, user: user, calendar: calendar,
             rollingCycles: rollingCycles, bufferedSessions: bufferedSessions)
         self.pinnedNow = now
@@ -167,8 +166,7 @@ final class TodayModel {
         // Construct the store here (not as a default arg): `MockStore` is
         // @MainActor and default-argument expressions evaluate nonisolated.
         let store = store ?? MockStore()
-        return TodayModel(programs: InMemoryProgramRepository(store: store),
-                   workouts: InMemoryWorkoutRepository(store: store),
+        return TodayModel(workouts: InMemoryWorkoutRepository(store: store),
                    stats: InMemoryStatsRepository(store: store),
                    schedule: InMemoryScheduleRepository(store: store),
                    sessions: InMemorySessionRepository(store: store),

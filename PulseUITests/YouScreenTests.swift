@@ -68,6 +68,22 @@ final class YouScreenTests: XCTestCase {
         relaunched.buttons["palette-swatch-coastal"].tap()
     }
 
+    func testNameCanBeChangedAndTodayUsesIt() {
+        let app = launchOnYou()
+        let row = app.buttons["you.name"]
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        app.swipeUp()   // clear of the tab bar
+        row.tap()
+        let field = app.alerts.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 20) + "Sam Lee")
+        app.alerts.buttons["Save"].tap()
+        XCTAssertTrue(app.staticTexts["Sam Lee."].waitForExistence(timeout: 5))
+        app.tabBars.buttons["Today"].tap()
+        XCTAssertTrue(app.staticTexts["Hey, Sam."].waitForExistence(timeout: 5))
+    }
+
     func testDefaultRestTimerCanBeChanged() {
         let app = launchOnYou()
         let row = app.buttons["you.restTimer"]
@@ -90,6 +106,7 @@ final class YouScreenTests: XCTestCase {
 
         let auto = app.switches["you.toggle.autoProgress"]
         XCTAssertTrue(auto.exists)
+        app.swipeUp()   // clear of the tab bar
         let before = auto.value as? String
         auto.tap()
         XCTAssertNotEqual(auto.value as? String, before)

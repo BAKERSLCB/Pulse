@@ -11,6 +11,8 @@ struct YouView: View {
     @State private var model: YouModel?
     @State private var path = NavigationPath()
     @State private var choosingRest = false
+    @State private var editingName = false
+    @State private var nameDraft = ""
     /// Starts a workout from a logged session's Repeat button.
     private let onRepeatWorkout: (Workout) -> Void
 
@@ -172,6 +174,27 @@ struct YouView: View {
         VStack(alignment: .leading, spacing: theme.spacing[2]) {
             Text("PREFERENCES").pulseStyle(.eyebrow).foregroundStyle(theme.inkSoft)
             VStack(spacing: 0) {
+                Button {
+                    nameDraft = model?.profile?.displayName ?? ""
+                    editingName = true
+                } label: {
+                    PreferenceValueRow(label: "Name", value: model?.profile?.displayName ?? "—")
+                }
+                .buttonStyle(.plain)
+                .disabled(model?.profile == nil)
+                .accessibilityIdentifier("you.name")
+                .alert("Your name", isPresented: $editingName) {
+                    TextField("Name", text: $nameDraft)
+                        .textInputAutocapitalization(.words)
+                        .autocorrectionDisabled()
+                    Button("Cancel", role: .cancel) {}
+                    Button("Save") {
+                        let name = nameDraft
+                        Task { await model?.saveName(name) }
+                    }
+                } message: {
+                    Text("Today greets you by your first name.")
+                }
                 // Two options, so tapping cycles kg ⇄ lb (BAK-239). A change shows
                 // on every tab straight away, even if saving it then fails.
                 Button {
@@ -209,6 +232,12 @@ struct YouView: View {
             .overlay(RoundedRectangle(cornerRadius: theme.radiusCard)
                 .stroke(theme.inkFaint, lineWidth: 1.5))
             .disabled(!repos.settings.isLoaded)
+            if model?.nameSaveFailed == true {
+                Text("Couldn't save your name. Check your connection, then try again.")
+                    .pulseStyle(.rowSub)
+                    .foregroundStyle(theme.accent2)
+                    .accessibilityIdentifier("you.nameError")
+            }
             if repos.settings.saveError != nil {
                 Text("Couldn't save that change. Check your connection, then change it again.")
                     .pulseStyle(.rowSub)
