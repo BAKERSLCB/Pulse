@@ -29,8 +29,7 @@ enum TodayTestSupport {
         // Construct here, not as a default arg: `MockStore` is @MainActor and
         // default-argument expressions evaluate in a nonisolated context.
         let store = store ?? MockStore()
-        return TodayModel(programs: InMemoryProgramRepository(store: store),
-                   workouts: InMemoryWorkoutRepository(store: store),
+        return TodayModel(workouts: InMemoryWorkoutRepository(store: store),
                    stats: InMemoryStatsRepository(store: store),
                    schedule: InMemoryScheduleRepository(store: store),
                    sessions: InMemorySessionRepository(store: store),

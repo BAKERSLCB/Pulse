@@ -6,7 +6,6 @@ import Foundation
 /// date-relative output derives from the injected `now`, which keeps it testable.
 @MainActor
 struct TodaySnapshotComposer {
-    let programs: any ProgramRepository
     let workouts: any WorkoutRepository
     let stats: any StatsRepository
     let schedule: any ScheduleRepository
@@ -28,7 +27,7 @@ struct TodaySnapshotComposer {
 
         // Full history (limit: nil): the Yesterday recap's PR count needs every
         // prior best — a true PR can pre-date the last 30 sessions — and the hero's
-        // "day N" counter must not silently cap at a fetch limit.
+        // "Workout N" counter must not silently cap at a fetch limit.
         let synced = try await sessions.fetchSessions(limit: nil)
         let history = WorkoutSession.mergingBuffered(bufferedSessions(), into: synced)
         let cycle = try await rollingCycles?.load()
@@ -95,16 +94,12 @@ struct TodaySnapshotComposer {
         } else if let fetched = try await workouts.fetchWorkout(id: id) {
             workout = fetched
         } else { return nil }
-        // Week/day are derived from how many sessions are already logged: the next
-        // workout is "day N+1", and weeks advance every `workouts-per-week`.
-        // Shared with SessionDetailModel's receipt line (BAK-218).
-        let perWeek = max(1, (try await programs.activeProgram())?.workouts.count ?? 1)
-        let (week, day) = ProgramWeekDay.weekAndDay(sessionOrdinal: completedCount + 1,
-                                                    perWeek: perWeek)
         return TodayWorkoutCard(
             workoutID: workout.id,
             programLabel: profile.programLabel,
-            week: week, day: day,
+            // Counts every workout logged, like SessionDetailModel's receipt line. There
+            // is no program week: nothing records when a program was started.
+            number: completedCount + 1,
             name: workout.name,
             exerciseCount: workout.exercises.count,
             // No stored duration on the model yet; a simple per-exercise heuristic.

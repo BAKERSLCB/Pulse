@@ -14,7 +14,7 @@ struct WidgetSnapshot: Codable, Equatable {
     var palette: String                 // Palette.rawValue — "coastal" | "mint"
     var generatedAt: Date
     var programLabel: String?           // "PPL" — nil if no program
-    var dayLabel: String?               // "Day 23"
+    var dayLabel: String?               // "Workout 23"
     var todayWorkoutName: String?       // nil = rest / no workout today
     var exerciseCount: Int?             // nil on a rest day
     var week: [WeekCellSnapshot]        // exactly 7 when valid
@@ -51,7 +51,7 @@ extension WidgetSnapshot {
         palette: "coastal",
         generatedAt: Date(timeIntervalSinceReferenceDate: 800_000_000),
         programLabel: "PPL",
-        dayLabel: "Day 23",
+        dayLabel: "Workout 23",
         todayWorkoutName: "Chest & Tris",
         exerciseCount: 7,
         week: [

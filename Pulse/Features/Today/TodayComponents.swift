@@ -43,7 +43,7 @@ struct PressableStyle: ButtonStyle {
 #Preview {
     @Previewable @State var theme = Theme()
     return VStack(alignment: .leading, spacing: 16) {
-        Eyebrow("TODAY · PPL · WEEK 4")
+        Eyebrow("TODAY · PPL")
         PosterNumeral(value: 7, color: theme.accent)
         Button("Start") {}.buttonStyle(PressableStyle())
     }

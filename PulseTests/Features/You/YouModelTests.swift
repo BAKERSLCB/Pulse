@@ -23,6 +23,23 @@ final class YouModelTests: XCTestCase {
         XCTAssertEqual(model.stats?.streakDays, 27)
     }
 
+    func testSavingANameTrimsItAndKeepsIt() async {
+        let model = makeModel()
+        await model.load()
+        await model.saveName("  Sam Lee ")
+        XCTAssertEqual(model.profile?.displayName, "Sam Lee")
+        await model.saveName("   ")
+        XCTAssertEqual(model.profile?.displayName, "Sam Lee", "a blank name changes nothing")
+        await model.load()
+        XCTAssertEqual(model.profile?.displayName, "Sam Lee")
+    }
+
+    func testAFailedNameSaveIsReported() async {
+        let model = makeModel(user: InMemoryUserRepository(shouldFail: true))
+        await model.saveName("Sam")
+        XCTAssertTrue(model.nameSaveFailed)
+    }
+
     func testEmptyUserYieldsZeroStatsWithoutCrashing() async {
         let model = makeModel(user: InMemoryUserRepository(variant: .emptyUser))
         await model.load()

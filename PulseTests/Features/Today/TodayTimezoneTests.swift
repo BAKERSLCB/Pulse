@@ -52,7 +52,6 @@ final class TodayTimezoneTests: XCTestCase {
         local.timeZone = TimeZone(secondsFromGMT: plus10)!
 
         let model = TodayModel(
-            programs: InMemoryProgramRepository(store: store),
             workouts: workouts,
             stats: InMemoryStatsRepository(store: store),
             schedule: schedule,

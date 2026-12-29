@@ -12,7 +12,11 @@ enum TodayWorkoutResolver {
         let entry = try await schedule.plan(for: day)
         let all = try await workouts.fetchWorkouts()
         let cycle = try await rollingCycles?.load()
-        let synced = cycle == nil ? [] : try await sessions?.fetchSessions(limit: nil) ?? []
+        // A cycle can't tell what's next without the history. Any other plan can still
+        // start when it fails to load, such as when offline.
+        let synced: [WorkoutSession]
+        if cycle != nil { synced = try await sessions?.fetchSessions(limit: nil) ?? [] }
+        else { synced = (try? await sessions?.fetchSessions(limit: nil)) ?? [] }
         let history = WorkoutSession.mergingBuffered(bufferedSessions, into: synced)
         guard case let .workout(id)? = ScheduleResolver.plan(for: day, entry: entry,
                                                              workouts: all, calendar: calendar, cycle: cycle,

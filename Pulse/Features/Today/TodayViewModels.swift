@@ -5,14 +5,13 @@ struct TodayWorkoutCard: Equatable, Identifiable {
     var id: UUID { workoutID }
     let workoutID: UUID
     let programLabel: String   // "PPL"
-    let week: Int              // 4
-    let day: Int               // 23
+    let number: Int            // 23 — this workout's place among all logged ones
     let name: String           // "Chest & Tris"
     let exerciseCount: Int     // 7
     let estimatedMinutes: Int  // 60 — structured; formatted at this layer, not in the data source
 
-    var eyebrow: String { "TODAY · \(programLabel) · WEEK \(week)" }
-    var dayLabel: String { "Day \(day)" }
+    var eyebrow: String { "TODAY · \(programLabel)" }
+    var numberLabel: String { "Workout \(number)" }
 
     /// Estimated duration copy. Formatted here in the projection (not baked into
     /// the repository) so the real Supabase repo supplies a number rather than
@@ -23,7 +22,7 @@ struct TodayWorkoutCard: Equatable, Identifiable {
     /// Footer eyebrow. The uppercasing is the locale-independent `uppercased()`
     /// deliberately: these are stylistic design tokens (Geist Mono eyebrows), not
     /// linguistic text, so they must render identically regardless of device locale.
-    var footerEyebrow: String { "\(exerciseCount) EXERCISES · \(est.uppercased())" }
+    var footerEyebrow: String { "\(exerciseCount) \(exerciseCount == 1 ? "EXERCISE" : "EXERCISES") · \(est.uppercased())" }
 }
 
 /// One of exactly seven cells in the week strip.
@@ -77,7 +76,7 @@ struct TodaySnapshot: Equatable {
 extension TodaySnapshot {
     static let sampleCard = TodayWorkoutCard(
         workoutID: UUID(),
-        programLabel: "PPL", week: 4, day: 23,
+        programLabel: "PPL", number: 23,
         name: "Chest & Tris", exerciseCount: 7, estimatedMinutes: 60)
 
     static let sampleWeek: [WeekDayCell] = [

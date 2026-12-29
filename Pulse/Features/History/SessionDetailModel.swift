@@ -25,7 +25,7 @@ final class SessionDetailModel {
     struct Detail: Equatable {
         let dateEyebrow: String  // "WED · MAY 21 · 58M"
         let name: String         // "Legs"
-        let subLine: String      // "PPL · Week 3 · Day 18 · completed"
+        let subLine: String      // "PPL · Workout 18 · completed"
         let volumeLabel: String  // "12.4"
         let volumeUnit: String   // "K"
         let prCount: Int
@@ -215,21 +215,16 @@ final class SessionDetailModel {
             log: log)
     }
 
-    /// "PPL · Week N · Day N · completed" when the session's workout is in the
-    /// active program; "One-off · completed" otherwise. Week/day come from the
-    /// session's ordinal among completed sessions — the same formula the Today
-    /// hero card uses — not from the workout's template position, which always
-    /// produced "Week 1" (BAK-218).
+    /// "PPL · Workout N · completed" when the session's workout is in the
+    /// active program; "One-off · completed" otherwise. The number is
+    /// the session's place among all completed sessions, as on Today's card.
     private static func subLine(workout: Workout?, activeProgram: Program?,
                                 sessionOrdinal: Int) -> String {
         guard let workout, let program = activeProgram,
               program.workouts.contains(where: { $0.id == workout.id }) else {
             return "One-off · completed"
         }
-        let label = program.abbreviatedName
-        let (week, day) = ProgramWeekDay.weekAndDay(sessionOrdinal: sessionOrdinal,
-                                                    perWeek: program.workouts.count)
-        return "\(label) · Week \(min(week, program.weeks)) · Day \(day) · completed"
+        return "\(program.abbreviatedName) · Workout \(sessionOrdinal) · completed"
     }
 
     /// 1-based position of this session among completed sessions, oldest first.

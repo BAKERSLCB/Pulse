@@ -36,10 +36,10 @@ final class TodayTabTests: XCTestCase {
 
         // The eyebrow texts have no own id; assert their rendered (uppercased) formats.
         XCTAssertTrue(app.staticTexts.matching(
-            NSPredicate(format: "label MATCHES %@", "^DAY [0-9]+$")).firstMatch.exists,
-                      "Expected a 'DAY N' hero label")
+            NSPredicate(format: "label MATCHES %@", "^WORKOUT [0-9]+$")).firstMatch.exists,
+                      "Expected a 'WORKOUT N' hero label")
         XCTAssertTrue(app.staticTexts.matching(
-            NSPredicate(format: "label MATCHES %@", "^[0-9]+ EXERCISES · ~[0-9]+ MIN$")).firstMatch.exists,
+            NSPredicate(format: "label MATCHES %@", "^[0-9]+ EXERCISES? · ~[0-9]+ MIN$")).firstMatch.exists,
                       "Expected an 'N EXERCISES · ~M MIN' hero footer")
 
         let start = app.buttons["today.hero.start"]

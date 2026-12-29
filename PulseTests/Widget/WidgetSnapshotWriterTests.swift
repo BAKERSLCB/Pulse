@@ -15,7 +15,7 @@ final class WidgetSnapshotWriterTests: XCTestCase {
         XCTAssertEqual(s.todayWorkoutName, "Chest & Tris")
         XCTAssertEqual(s.exerciseCount, 7)
         XCTAssertEqual(s.programLabel, "PPL")
-        XCTAssertEqual(s.dayLabel, "Day 23")
+        XCTAssertEqual(s.dayLabel, "Workout 23")
         XCTAssertEqual(s.streak, 27)
         XCTAssertEqual(s.week.count, 7)
         XCTAssertEqual(s.week.first, WeekCellSnapshot(dayLetter: "M", state: "done"))

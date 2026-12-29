@@ -81,10 +81,13 @@ enum WorkoutAnalytics {
         var day = today
         while day >= first {
             let trained = logged[day] ?? []
+            // Only a cycle needs the sessions. Without one they would turn an unplanned
+            // day into a completed one, which would extend the streak.
+            let inCycle = cycle.map { day >= calendar.startOfDay(for: $0.startedAt) } ?? false
             // Asked as of that day, a cycle answers with the plan it showed then.
             // That day's own sessions are enough: which workout was due is irrelevant.
             switch ScheduleResolver.plan(for: day, entry: entries[day], workouts: workouts,
-                                         calendar: calendar, cycle: cycle, sessions: trained, today: day) {
+                                         calendar: calendar, cycle: cycle, sessions: inCycle ? trained : [], today: day) {
             case .done?:
                 streak += 1
             case .workout?:

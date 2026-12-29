@@ -32,6 +32,22 @@ final class TodayModelTests: XCTestCase {
         XCTAssertEqual(model.streakLabel, "\(model.streak)D")
     }
 
+    /// Monday's workout is logged and today is Tuesday, with weekday plans and no cycle.
+    func testTheWeekCountsADayTrainedEarlierInTheWeek() async {
+        let store = MockStore()
+        store.schedule = [:]
+        let monday = TodayTestSupport.calendar.date(from: DateComponents(year: 2026, month: 6, day: 15, hour: 18))!
+        store.sessions = [WorkoutSession(
+            workoutID: SampleData.pushWorkout.id, workoutName: "Push",
+            startedAt: monday, endedAt: monday.addingTimeInterval(3_600),
+            sets: [SessionSet(exerciseID: UUID(), order: 0, reps: 8, weight: 60, type: .working)])]
+        let model = TodayTestSupport.model(store: store, now: monday.addingTimeInterval(86_400))
+        await model.load()
+        XCTAssertEqual(model.week.first?.state, .done)
+        XCTAssertEqual(model.week.first?.label, "Push")
+        XCTAssertEqual(model.weekProgressLabel, "1 OF 3 DONE")
+    }
+
     func testStreakLabelIsZeroDNotHidden() async {
         // Empty world → no schedule/sessions → zero streak, never hidden.
         let model = TodayTestSupport.model(store: MockStore(seeded: false),

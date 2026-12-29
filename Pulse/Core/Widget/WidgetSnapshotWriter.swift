@@ -35,7 +35,7 @@ struct WidgetSnapshotWriter {
             palette: palette.rawValue,
             generatedAt: now,
             programLabel: card?.programLabel,
-            dayLabel: card?.dayLabel,
+            dayLabel: card?.numberLabel,
             todayWorkoutName: card?.name,
             exerciseCount: card?.exerciseCount,
             week: today.week.map { WeekCellSnapshot(dayLetter: $0.dayLetter, state: $0.state.rawValue) },

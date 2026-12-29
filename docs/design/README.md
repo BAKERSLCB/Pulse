@@ -25,7 +25,7 @@ The files in this bundle are **design references created in HTML/React-via-Babel
 ### 1. Today (tab)
 - **Purpose:** what to do right now.
 - **Layout:** top bar (date eyebrow + ⋯), greeting H1 + streak number top-right. Scroll body: hero "today's workout" accent card → "THIS WEEK" 7-dot week strip → "YESTERDAY" recap row.
-- **Hero card:** accent background, "TODAY · PPL · WEEK 4" eyebrow, a **lockup** (giant Oswald numeral `7` with mono label "Day 23" tucked top-right and bold "Chest & Tris." beneath), footer row "7 EXERCISES · ~60M" + dark **Start →** button.
+- **Hero card:** accent background, "TODAY · PPL" eyebrow, a **lockup** (giant Oswald numeral `7` with mono label "Workout 23" tucked top-right and bold "Chest & Tris." beneath), footer row "7 EXERCISES · ~60M" + dark **Start →** button.
 - **Week strip:** 7 cells, done = filled accent + dot, today = accent-2 outline, rest = dashed faint.
 
 ### 2. Library (tab)

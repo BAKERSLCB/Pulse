@@ -16,6 +16,7 @@ final class YouModel {
     private(set) var profile: UserProfile?
     private(set) var stats: ProfileStats?
     private(set) var phase: LoadPhase = .loading
+    private(set) var nameSaveFailed = false
 
     private let userRepo: any UserRepository
     private let settings: SettingsStore
@@ -37,5 +38,16 @@ final class YouModel {
             stats = s
         } catch { failure = failure ?? error }
         phase = failure.map { .failed(String(describing: $0)) } ?? .loaded
+    }
+
+    /// Saves the name shown here and on Today. A blank name changes nothing.
+    func saveName(_ name: String) async {
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { return }
+        do {
+            try await userRepo.saveDisplayName(name)
+            profile?.displayName = name
+            nameSaveFailed = false
+        } catch { nameSaveFailed = true }
     }
 }

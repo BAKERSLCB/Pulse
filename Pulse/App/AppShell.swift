@@ -111,7 +111,6 @@ struct AppShell: View {
         // nondeterministic cross-process load to the UI suite (BAK-19).
         let widgetsEnabled = !RepositoryContainer.useMock()
         _todayModel = State(initialValue: TodayModel(
-            programs: container.programs,
             workouts: container.workouts,
             stats: container.stats,
             schedule: container.schedule,
