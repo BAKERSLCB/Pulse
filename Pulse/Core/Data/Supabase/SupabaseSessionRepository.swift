@@ -104,10 +104,34 @@ struct SupabaseSessionRepository: SessionRepository {
         else { query = query.is("session_sets.machine_id", value: nil) }
         let rows: [SessionReadRow] = try await query.order("started_at", ascending: false)
             .order("id", ascending: false).limit(WorkoutSetup.historyLimit).execute().value
-        return rows.map {
-            HistoricSetGroup(id: $0.id, date: $0.startedAt, sets: $0.toModel().sets,
-                             workoutID: $0.workoutId, workoutName: $0.workoutName)
-        }
+        return rows.map(Self.group)
+    }
+
+    /// Found directly rather than in the exercise's recent sessions, which can all
+    /// be on a machine or another variation.
+    func latestGroup(for lift: MachineFreeLift) async throws -> HistoricSetGroup? {
+        guard let setupCache else { return try await fetchLatestGroup(for: lift) }
+        // An array, so "never logged" is cached as an answer too.
+        return try await setupCache.read(lift.cacheKey) {
+            try await fetchLatestGroup(for: lift).map { [$0] } ?? []
+        }.first
+    }
+
+    private func fetchLatestGroup(for lift: MachineFreeLift) async throws -> HistoricSetGroup? {
+        var query = client.from("sessions").select("*,session_sets!inner(*)")
+            .not("ended_at", operator: .is, value: AnyJSON.null)
+            .eq("session_sets.exercise_id", value: lift.exerciseID.uuidString)
+            .is("session_sets.machine_id", value: nil)
+        if let id = lift.variationID { query = query.eq("session_sets.variation_id", value: id.uuidString) }
+        else { query = query.is("session_sets.variation_id", value: nil) }
+        let rows: [SessionReadRow] = try await query.order("started_at", ascending: false)
+            .order("id", ascending: false).limit(1).execute().value
+        return rows.first.map(Self.group)
+    }
+
+    private static func group(_ row: SessionReadRow) -> HistoricSetGroup {
+        HistoricSetGroup(id: row.id, date: row.startedAt, sets: row.toModel().sets,
+                         workoutID: row.workoutId, workoutName: row.workoutName)
     }
 
     func deleteSession(id: WorkoutSession.ID) async throws {

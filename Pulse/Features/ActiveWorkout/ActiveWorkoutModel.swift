@@ -142,6 +142,14 @@ final class ActiveWorkoutModel {
     private var targetGroups: [WorkoutSetup: [HistoricSetGroup]] = [:]
     private var targetFetches: [WorkoutSetup: Task<[HistoricSetGroup], Error>] = [:]
     private var machineFetches: [Exercise.ID: Task<[Machine], Error>] = [:]
+    /// How each lift was last logged without a machine, looked up once per workout.
+    private var rememberedConventions: [MachineFreeLift: LoadConvention] = [:]
+    private var conventionFetches: [MachineFreeLift: Task<HistoricSetGroup?, Error>] = [:]
+    /// Steps logged as totals before the convention was known. They don't say how the
+    /// lifter counts this lift, so later sets don't follow them.
+    private var assumedTotals: Set<Int> = []
+    /// Whether the lifter has changed anything on the set on screen. Set by its view.
+    var entryEdited = false
     /// How long a set with no weight to show waits for its history before it can be
     /// logged anyway. A later result still updates numbers the lifter hasn't edited.
     var targetWait: Duration = .seconds(2)
@@ -443,6 +451,8 @@ final class ActiveWorkoutModel {
         let exID = displayedExercise(forExercise: step.exIdx).id
         let varID = displayedVariationID(forExercise: step.exIdx)
         recordedExercises[exID] = displayedExercise(forExercise: step.exIdx)
+        if needsConvention(forExercise: step.exIdx) { assumedTotals.insert(stepIdx) }
+        entryEdited = false
         let performedOrder = (loggedSets.values.map(\.order).max() ?? -1) + 1
         loggedSets[stepIdx] = SessionSet(exerciseID: exID, variationID: varID, order: performedOrder,
                                          reps: reps, weight: weight, type: type, rir: rir,
@@ -786,6 +796,54 @@ final class ActiveWorkoutModel {
                      convention: selectedMachine(for: exIdx)?.convention ?? conventionOverrides[exIdx] ?? .total)
     }
 
+    private func machineFreeLift(forExercise exIdx: Int) -> MachineFreeLift {
+        MachineFreeLift(exerciseID: displayedExercise(forExercise: exIdx).id,
+                        variationID: displayedVariationID(forExercise: exIdx))
+    }
+
+    /// No machine to set the convention, and nothing chosen or remembered for it yet.
+    private func needsConvention(forExercise exIdx: Int) -> Bool {
+        selectedMachineID(forExercise: exIdx) == nil && conventionOverrides[exIdx] == nil
+    }
+
+    /// How this lift was last counted: earlier in this workout, else in the latest one.
+    private func lastConvention(of lift: MachineFreeLift) -> LoadConvention? {
+        let today = loggedSets.filter { !assumedTotals.contains($0.key) || ($0.value.loadConvention ?? .total) != .total }
+        return lift.convention(in: today.values) ?? rememberedConventions[lift]
+    }
+
+    /// Give a slot without a machine the convention this lift was last logged with.
+    /// False while that is unknown, or waiting for an edited set to be logged: its
+    /// numbers were entered as a total, and per hand would double them.
+    private func settleConvention(forExercise exIdx: Int) -> Bool {
+        guard needsConvention(forExercise: exIdx) else { return true }
+        guard let last = lastConvention(of: machineFreeLift(forExercise: exIdx)) else { return false }
+        if last != .total, entryEdited, exIdx == currentStep.exIdx { return false }
+        conventionOverrides[exIdx] = last
+        persist()
+        return true
+    }
+
+    /// Look the convention up, then settle the slot with it.
+    private func recallConvention(forExercise exIdx: Int) async throws {
+        guard needsConvention(forExercise: exIdx) else { return }
+        let lift = machineFreeLift(forExercise: exIdx)
+        if lastConvention(of: lift) == nil {
+            let generation = sessionGeneration
+            let fetch = conventionFetches[lift] ?? Task { try await historyRepo.latestGroup(for: lift) }
+            conventionFetches[lift] = fetch
+            let result = await fetch.result
+            guard generation == sessionGeneration else { return }
+            conventionFetches[lift] = nil
+            rememberedConventions[lift] = lift.convention(in: try result.get()?.sets ?? []) ?? .total
+        }
+        guard machineFreeLift(forExercise: exIdx) == lift, needsConvention(forExercise: exIdx),
+              settleConvention(forExercise: exIdx) else { return }
+        // Until now the untouched set on screen counted total load. Start it again with
+        // the weight that goes with this convention.
+        if exIdx == currentStep.exIdx, conventionOverrides[exIdx] != .total { reloadSuggestion() }
+    }
+
     func setConvention(_ convention: LoadConvention, forExercise exIdx: Int) {
         machineSelections[exIdx] = .some(nil)
         conventionOverrides[exIdx] = convention
@@ -923,6 +981,7 @@ final class ActiveWorkoutModel {
                                                  exerciseID: set.exerciseID, machine: machine)
             guard generation == sessionGeneration else { return false }
             historyRevision += 1
+            rememberedConventions = rememberedConventions.filter { $0.key.exerciseID != set.exerciseID }
             targetGroups = targetGroups.filter { $0.key.exerciseID != set.exerciseID }
             targetFetches = targetFetches.filter { $0.key.exerciseID != set.exerciseID }
             lastWorkingWeights = lastWorkingWeights.filter { $0.key.exerciseID != set.exerciseID }
@@ -1063,9 +1122,12 @@ final class ActiveWorkoutModel {
             targetLoaded = true
             return
         }
-        if applyKnownTarget(forStepIndex: i) { return }
-        let key = setup(for: step.exIdx)
+        seedDefaultMachine(forSlot: step.exIdx)
         do {
+            try await recallConvention(forExercise: step.exIdx)
+            guard generation == sessionGeneration, targetRevision == revision, i == stepIdx, !Task.isCancelled else { return }
+            if applyKnownTarget(forStepIndex: i) { return }
+            let key = setup(for: step.exIdx)
             let groups = try await workingGroups(for: key)
             guard generation == sessionGeneration, targetRevision == revision, i == stepIdx,
                   !Task.isCancelled, setup(for: step.exIdx) == key else { return }
@@ -1077,12 +1139,13 @@ final class ActiveWorkoutModel {
         }
     }
 
-    /// Set the step's target from what is already known. False when its machines
-    /// or history still have to be fetched.
+    /// Set the step's target from what is already known. False when its machines,
+    /// load convention or history still have to be fetched.
     private func applyKnownTarget(forStepIndex i: Int) -> Bool {
         guard steps.indices.contains(i) else { return false }
         let step = steps[i]
         seedDefaultMachine(forSlot: step.exIdx)
+        guard settleConvention(forExercise: step.exIdx) else { return false }
         let key = setup(for: step.exIdx)
         guard let groups = targetGroups[key] else { return false }
         apply(groups, for: key, step: step)
@@ -1122,6 +1185,10 @@ final class ActiveWorkoutModel {
         targetGroups = [:]
         targetFetches = [:]
         machineFetches = [:]
+        rememberedConventions = [:]
+        conventionFetches = [:]
+        assumedTotals = []
+        entryEdited = false
         targetDeadline?.cancel()
     }
 
@@ -1145,6 +1212,7 @@ final class ActiveWorkoutModel {
                   !needsMachines(forExercise: exIdx) else { return }
         }
         seedDefaultMachine(forSlot: exIdx)
+        guard (try? await recallConvention(forExercise: exIdx)) != nil, generation == sessionGeneration else { return }
         _ = try? await workingGroups(for: setup(for: exIdx))
     }
 
@@ -1162,6 +1230,7 @@ final class ActiveWorkoutModel {
     /// new step (BAK-229).
     private func reloadSuggestion() {
         targetRevision += 1
+        entryEdited = false
         watchTargetID = UUID()
         targetHistory = nil
         targetHistoryNote = nil
@@ -1194,7 +1263,11 @@ final class ActiveWorkoutModel {
     /// completes without owning the suggestion lifecycle (BAK-229).
     func awaitSuggestion() async {
         if suggestionTask == nil, !targetLoaded { fetchTarget() }
-        await suggestionTask?.value
+        // Recalling a per-hand load restarts the set, which replaces the task.
+        while let task = suggestionTask {
+            await task.value
+            if suggestionTask == task { return }
+        }
     }
 
     // MARK: - derived UI state
