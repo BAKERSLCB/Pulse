@@ -33,6 +33,8 @@ protocol HistoryRepository {
     func recentSetGroups(exerciseID: Exercise.ID, limit: Int) async throws -> [HistoricSetGroup]
     /// Recent sessions' working sets on exactly this setup, newest first.
     func workingGroups(for setup: WorkoutSetup) async throws -> [HistoricSetGroup]
+    /// The latest finished workout with this lift, whatever its load convention.
+    func latestGroup(for lift: MachineFreeLift) async throws -> HistoricSetGroup?
     func tagUntaggedSet(_ setID: UUID, sessionID: UUID, exerciseID: UUID, machine: Machine) async throws
     func recentSetGroups(exerciseID: Exercise.ID) async throws -> [HistoricSetGroup]
 }
@@ -44,6 +46,10 @@ extension HistoryRepository {
 
     func workingGroups(for setup: WorkoutSetup) async throws -> [HistoricSetGroup] {
         setup.matching(in: try await recentSetGroups(exerciseID: setup.exerciseID))
+    }
+
+    func latestGroup(for lift: MachineFreeLift) async throws -> HistoricSetGroup? {
+        lift.latest(in: try await recentSetGroups(exerciseID: lift.exerciseID))
     }
 
     func tagUntaggedSet(_ setID: UUID, sessionID: UUID, exerciseID: UUID, machine: Machine) async throws {
@@ -95,6 +101,11 @@ struct SessionHistory: HistoryRepository {
     func workingGroups(for setup: WorkoutSetup) async throws -> [HistoricSetGroup] {
         guard let pending else { return try await sessions.workingGroups(for: setup) }
         return try await pending.workingGroups(for: setup) { try await sessions.workingGroups(for: setup) }
+    }
+
+    func latestGroup(for lift: MachineFreeLift) async throws -> HistoricSetGroup? {
+        guard let pending else { return try await sessions.latestGroup(for: lift) }
+        return try await pending.latestGroup(for: lift) { try await sessions.latestGroup(for: lift) }
     }
 
     func tagUntaggedSet(_ setID: UUID, sessionID: UUID, exerciseID: UUID, machine: Machine) async throws {

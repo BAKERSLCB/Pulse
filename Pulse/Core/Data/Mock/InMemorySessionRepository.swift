@@ -62,10 +62,17 @@ struct InMemorySessionRepository: SessionRepository {
     }
     func workingGroups(for setup: WorkoutSetup) async throws -> [HistoricSetGroup] {
         try await store.gate()
-        return setup.matching(in: store.sessions.filter { $0.endedAt != nil }.map {
+        return setup.matching(in: finishedGroups)
+    }
+    func latestGroup(for lift: MachineFreeLift) async throws -> HistoricSetGroup? {
+        try await store.gate()
+        return lift.latest(in: finishedGroups)
+    }
+    private var finishedGroups: [HistoricSetGroup] {
+        store.sessions.filter { $0.endedAt != nil }.map {
             HistoricSetGroup(id: $0.id, date: $0.startedAt, sets: $0.sets,
                              workoutID: $0.workoutID, workoutName: $0.workoutName)
-        })
+        }
     }
 
     func tagUntaggedSet(_ setID: UUID, sessionID: UUID, exerciseID: UUID, machine: Machine) async throws {
