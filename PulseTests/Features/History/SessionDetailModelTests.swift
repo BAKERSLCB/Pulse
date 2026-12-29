@@ -262,4 +262,18 @@ final class SessionDetailModelTests: XCTestCase {
         m.repeatWorkout()
         XCTAssertNil(repeated)
     }
+
+    func testLogRowsForPerHandAndMissedSets() {
+        let ex = UUID()
+        func row(_ set: SessionSet) -> SessionDetailModel.LogRow? {
+            SessionDetailModel.logRows(for: WorkoutSession(workoutID: UUID(), startedAt: .now, endedAt: nil, sets: [set]),
+                                       workout: nil, nameByExercise: [ex: "Press"], prIDs: []).first
+        }
+        let perHand = row(SessionSet(exerciseID: ex, order: 0, reps: 10, weight: 30, type: .working,
+                                     loadConvention: .perHand))
+        XCTAssertEqual(perHand?.detail, "10 @ 30kg / hand")
+        XCTAssertEqual(perHand?.volumeLabel, "600")
+        // A missed 140 kg set has no volume, but it isn't bodyweight.
+        XCTAssertEqual(row(SessionSet(exerciseID: ex, order: 0, reps: 0, weight: 140, type: .working))?.volumeLabel, "0")
+    }
 }

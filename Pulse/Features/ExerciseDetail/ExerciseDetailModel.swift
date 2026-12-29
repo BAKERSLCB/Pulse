@@ -11,19 +11,24 @@ struct ExerciseSessionSummary: Equatable, Identifiable {
     var sessionID: WorkoutSession.ID
     var date: Date
     var repLine: String       // e.g. "12 · 10 · 8" (counting sets only)
-    var topWeight: Double     // heaviest counting set, kg (0 = bodyweight)
+    var topWeight: Double     // heaviest counting set as logged, kg (0 = bodyweight)
+    var loadConvention: LoadConvention = .total   // how `topWeight` was logged
     var volume: Double        // total counting-set volume (kg · reps)
 }
 
 /// All-time personal best top set for the exercise (nil when bodyweight / none).
 /// Derived from `PRRepository` (est-1RM via Epley) — not stored.
 struct ExerciseDetailPB: Equatable {
+    /// As logged: per hand or per leg when `loadConvention` says so.
     var topWeight: Double
+    var loadConvention: LoadConvention = .total
     var reps: Int
     /// Epley est-1RM for the PB set — reused from the derived `PersonalRecord`,
     /// not recomputed here (single source of truth in `WorkoutAnalytics`).
     var estimatedOneRepMax: Double
     var date: Date
+    /// Load across both sides — what `estimatedOneRepMax` is based on.
+    var totalLoad: Double { topWeight * loadConvention.sides }
 }
 
 /// A selectable variation pill ("All" + named variations). `id` derives from
@@ -262,18 +267,19 @@ final class ExerciseDetailModel {
     /// Reduce a session's sets for this exercise into a display summary.
     private func summarize(_ session: WorkoutSession) -> ExerciseSessionSummary {
         let sets = session.sets.filter { $0.exerciseID == exerciseID }
-        let counting = sets.filter { WorkoutAnalytics.counts($0.type) }
+        let counting = sets.filter(WorkoutAnalytics.counts)
         var repLine = counting.map { String($0.reps) }.joined(separator: " · ")
         // Fold a floored-average RIR onto the rep line when any counting set is tagged.
         let tagged = counting.compactMap(\.rir)
         if !tagged.isEmpty {
             repLine += "  @RIR \(tagged.reduce(0, +) / tagged.count)"
         }
-        let topWeight = WorkoutAnalytics.topWorkingWeight(in: sets) ?? 0
+        let top = WorkoutAnalytics.heaviestSet(in: sets)
         let volume = WorkoutAnalytics.volume(of: sets)
         return ExerciseSessionSummary(sessionID: session.id,
                                       date: session.startedAt, repLine: repLine,
-                                      topWeight: topWeight, volume: volume)
+                                      topWeight: top?.weight ?? 0,
+                                      loadConvention: top?.loadConvention ?? .total, volume: volume)
     }
 
     /// PB = the all-time best set (est-1RM) for this exercise from `PRRepository`.
@@ -282,6 +288,7 @@ final class ExerciseDetailModel {
         guard let record = try await prRepo.personalBest(forExercise: exerciseID),
               record.weight > 0 else { return nil }
         return ExerciseDetailPB(topWeight: record.weight,
+                                loadConvention: record.loadConvention,
                                 reps: record.reps,
                                 estimatedOneRepMax: record.estimatedOneRepMax,
                                 date: record.achievedAt)

@@ -2,6 +2,10 @@
 
 Append-only log of merges and holds. Most recent first.
 
+## 2026-12-29 — MERGED — Count per-hand loads and sets to failure (PR #156)
+
+[PR 156](https://github.com/ch-leon/Pulse/pull/156) covers part of #114. High risk, because it touches the data layer. Merged with the owner's approval. Two fresh-context reviews: one found the Records calculator opening on the per-hand weight, which was fixed before merging, along with smaller label fixes. Not tried on a device. No stored data changes. Undo with `git revert` of the PR #156 squash commit.
+
 ## 2026-12-25 — CHECKED — Migrations 0013 to 0029 are applied to the live project
 
 A read-only query looked for something each migration adds, such as a column, index, function or access rule, and found every one. This settles #91 and the unconfirmed entries below. Migration 0030 (#106) is not applied yet and needs Leon's approval.

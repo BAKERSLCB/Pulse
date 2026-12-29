@@ -16,10 +16,13 @@ final class PersonalRecordsModel {
         let exerciseName: String
         let muscleGroup: String
         let weight: Double
+        let loadConvention: LoadConvention
         let reps: Int
         let estimatedOneRepMax: Double
         let achievedAt: Date
         let isFresh: Bool
+        /// Load across both sides — what `estimatedOneRepMax` is based on.
+        var totalLoad: Double { weight * loadConvention.sides }
     }
 
     private(set) var phase: Phase = .loading
@@ -52,6 +55,7 @@ final class PersonalRecordsModel {
                             exerciseName: ex?.name ?? "Exercise",
                             muscleGroup: ex?.muscleGroup ?? "Other",
                             weight: pr.weight,
+                            loadConvention: pr.loadConvention,
                             reps: pr.reps,
                             estimatedOneRepMax: pr.estimatedOneRepMax,
                             achievedAt: pr.achievedAt,

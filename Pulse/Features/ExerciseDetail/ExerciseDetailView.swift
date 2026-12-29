@@ -74,7 +74,7 @@ struct ExerciseDetailView: View {
         }
         .pulseSheet(isPresented: $showsCalculator, eyebrow: "WHAT-IF", title: "1RM calculator.") {
             if let pb = model.personalBest {
-                OneRepMaxCalculatorSheet(weight: pb.topWeight, reps: pb.reps, unit: weightUnit)
+                OneRepMaxCalculatorSheet(weight: pb.totalLoad, reps: pb.reps, unit: weightUnit)
             } else {
                 OneRepMaxCalculatorSheet(unit: weightUnit)
             }
@@ -217,10 +217,10 @@ struct ExerciseDetailView: View {
             VStack(alignment: .leading, spacing: theme.spacing[1]) {
                 Lockup(value: WeightFormat.numeral(pb.topWeight, unit: weightUnit),
                        top: "PERSONAL BEST",
-                       bottom: "\(weightUnit.suffix) ·\ntop set.",
+                       bottom: "\(weightUnit.suffix)\(pb.loadConvention.weightSuffix) ·\ntop set.",
                        size: 72,
                        topColor: theme.onAccent.opacity(0.85))
-                Text("EST. 1RM · \(WeightFormat.weight(pb.estimatedOneRepMax, unit: weightUnit))")
+                Text(WeightFormat.estimatedOneRepMax(pb.estimatedOneRepMax, convention: pb.loadConvention, unit: weightUnit))
                     .pulseStyle(.eyebrow)
                     .foregroundStyle(theme.onAccent.opacity(0.85))
                     .accessibilityIdentifier("exdetail.pb.est1rm")
@@ -331,6 +331,13 @@ struct ExerciseDetailView: View {
         .accessibilityIdentifier("exdetail.sessionsList")
     }
 
+    /// "30 / hand", "BW" for bodyweight, or "—" when no set had a completed rep.
+    private func topWeightText(_ session: ExerciseSessionSummary) -> String {
+        if session.repLine.isEmpty { return "—" }
+        guard session.topWeight > 0 else { return "BW" }
+        return WeightFormat.numeral(session.topWeight, unit: weightUnit) + session.loadConvention.weightSuffix
+    }
+
     private func sessionRow(_ session: ExerciseSessionSummary, first: Bool) -> some View {
         HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: 2) {
@@ -343,7 +350,7 @@ struct ExerciseDetailView: View {
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
-                Text(session.topWeight > 0 ? WeightFormat.numeral(session.topWeight, unit: weightUnit) : "BW")
+                Text(topWeightText(session))
                     .font(PulseFont.oswald("Oswald-Bold", size: 20))
                     .foregroundStyle(first ? theme.accent : theme.ink)
                 Text("\(WeightFormat.volume(session.volume, unit: weightUnit)) VOL")
