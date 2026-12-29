@@ -40,6 +40,7 @@ final class TargetLoadingTests: XCTestCase {
         }
         await m.prefetchTargets()
         XCTAssertEqual(history.requests, [bench.id, row.id], "each exercise is fetched once per workout")
+        XCTAssertEqual(history.conventionRequests, [bench.id, row.id])
     }
 
     /// The rest screen's Up next must match what the set screen then opens with.
@@ -153,6 +154,7 @@ private final class ControlledHistory: HistoryRepository {
     var weights: [Exercise.ID: Double]
     var failing = false
     private(set) var requests: [Exercise.ID] = []
+    private(set) var conventionRequests: [Exercise.ID] = []
     private var stalled: Bool
     private var waiting: [CheckedContinuation<Void, Never>] = []
 
@@ -169,6 +171,15 @@ private final class ControlledHistory: HistoryRepository {
 
     func recentSetGroups(exerciseID: Exercise.ID) async throws -> [HistoricSetGroup] {
         requests.append(exerciseID)
+        return try await answer(exerciseID)
+    }
+
+    func latestGroup(for lift: MachineFreeLift) async throws -> HistoricSetGroup? {
+        conventionRequests.append(lift.exerciseID)
+        return lift.latest(in: try await answer(lift.exerciseID))
+    }
+
+    private func answer(_ exerciseID: Exercise.ID) async throws -> [HistoricSetGroup] {
         if stalled { await withCheckedContinuation { waiting.append($0) } }
         if failing { throw URLError(.notConnectedToInternet) }
         guard let weight = weights[exerciseID] else { return [] }

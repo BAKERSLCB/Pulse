@@ -17,6 +17,16 @@ struct PendingWorkoutHistory {
             let known = Set(confirmed.map(\.id))
             return WorkoutSession.mergingBuffered(buffered, into: confirmed + other.filter { !known.contains($0.id) })
         }
+
+        func merged(with groups: [HistoricSetGroup]) -> [HistoricSetGroup] {
+            merged(with: groups.map { group in
+                WorkoutSession(id: group.id, workoutID: group.workoutID, workoutName: group.workoutName,
+                               startedAt: group.date, endedAt: group.date, sets: group.sets)
+            }).map {
+                HistoricSetGroup(id: $0.id, date: $0.startedAt, sets: $0.sets,
+                                 workoutID: $0.workoutID, workoutName: $0.workoutName)
+            }
+        }
     }
 
     func read<Value>(exercise: UUID, fetch: () async throws -> Value?,
@@ -61,16 +71,16 @@ struct PendingWorkoutHistory {
 
     func workingGroups(for setup: WorkoutSetup, fetch: () async throws -> [HistoricSetGroup]) async throws -> [HistoricSetGroup] {
         try await read(exercise: setup.exerciseID, fetch: fetch) { remote, receipts in
-            let indexed = (remote ?? []).map { group in
-                WorkoutSession(id: group.id, workoutID: group.workoutID, workoutName: group.workoutName, startedAt: group.date, endedAt: group.date, sets: group.sets)
-            }
-            let groups = setup.matching(in: receipts.merged(with: indexed).map {
-                HistoricSetGroup(id: $0.id, date: $0.startedAt, sets: $0.sets,
-                                 workoutID: $0.workoutID, workoutName: $0.workoutName)
-            })
+            let groups = setup.matching(in: receipts.merged(with: remote ?? []))
             // Nothing found and the server never answered: report that, not "no history".
             return groups.isEmpty && remote == nil ? nil : groups
         } ?? []
+    }
+
+    func latestGroup(for lift: MachineFreeLift, fetch: () async throws -> HistoricSetGroup?) async throws -> HistoricSetGroup? {
+        try await read(exercise: lift.exerciseID, fetch: fetch) { remote, receipts in
+            lift.latest(in: receipts.merged(with: remote.map { [$0] } ?? []))
+        }
     }
 
     func lastPosition(exercise: UUID, pair: PositionPair, fetch: () async throws -> PositionPerformance?) async throws -> PositionPerformance? {

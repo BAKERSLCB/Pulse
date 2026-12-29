@@ -115,4 +115,17 @@ final class PersonalRecordsModelTests: XCTestCase {
         await m.retry()
         XCTAssertEqual(m.phase, .loaded)
     }
+
+    /// The calculator opens from the record, so it needs the load the estimate uses.
+    func testPerHandRecordOpensTheCalculatorOnItsTotalLoad() async throws {
+        let pr = PersonalRecord(exerciseID: UUID(), variationID: nil, weight: 30, loadConvention: .perHand, reps: 10,
+                                estimatedOneRepMax: 80, achievedAt: Date(), isNew: false)
+        let m = PersonalRecordsModel(prRepo: StubPRRepository(prs: [pr]),
+                                     exerciseRepo: InMemoryExerciseRepository(store: MockStore(seeded: false)))
+        await m.load()
+        let hero = try XCTUnwrap(m.hero)
+        XCTAssertEqual(hero.weight, 30)
+        XCTAssertEqual(OneRepMaxCalculatorModel(weight: hero.totalLoad, reps: hero.reps).estimatedOneRepMax,
+                       hero.estimatedOneRepMax, accuracy: 0.01)
+    }
 }

@@ -40,7 +40,7 @@ It saves the whole workout or nothing. If something is wrong, the error says wha
 | `exercise_id` | Yes | The exercise |
 | `variation_id` | If the exercise has a usual variation | The variation that was done |
 | `machine_id` | If a machine was used | The machine, if it's saved in Pulse for this exercise. Not for dumbbell variations |
-| `load_convention` | No | What the weight counts: `total`, `per_hand` or `per_leg`. Best left out: it then follows the machine, or is `total` without one |
+| `load_convention` | No | What the weight counts: `total`, `per_hand` or `per_leg`. With a machine, best left out: it then follows the machine. Without one it is `total`, so send it for loads counted per hand or per leg. Pulse starts the exercise's next workout the same way |
 | `type` | Yes | `working`, `warmup`, `dropset`, `failure` or `amrap` |
 | `reps` | Yes | Full reps |
 | `weight` | Yes | Kilograms, under 2000. Use 0 for none |

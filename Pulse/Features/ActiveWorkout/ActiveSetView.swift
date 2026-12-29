@@ -26,6 +26,10 @@ struct ActiveSetView: View {
             && (model.canLog(showing: weight) || editedWeight || NumberEntry.value(weightDraft) != nil)
     }
 
+    private var entryEdited: Bool {
+        editedWeight || editedReps || weightDraft != nil || repsDraft != nil || rir != nil
+    }
+
     private var step: WorkoutStep { model.currentStep }
     private var exIdx: Int { step.exIdx }
     private var exercise: WorkoutExercise { model.workout.exercises[exIdx] }
@@ -88,6 +92,7 @@ struct ActiveSetView: View {
             if !editedReps { reps = model.seedReps }
             if !editedWeight { weight = model.seedWeight }
         }
+        .onChange(of: entryEdited) { _, edited in model.entryEdited = edited }
         // Machines and past weights can arrive before the set's own history does,
         // so keep numbers the lifter hasn't edited in step with the model.
         .onChange(of: model.seedWeight) { _, seed in
