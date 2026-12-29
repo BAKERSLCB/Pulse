@@ -2,6 +2,12 @@
 
 Append-only log of merges and holds. Most recent first.
 
+## 2026-12-30 — MERGED — Mark trained days as done and correct the numbers on Today (PR #181)
+
+[PR 181](https://github.com/ch-leon/Pulse/pull/181) covers part of #115. High risk, because it touches the data folder. Merged with the owner's approval after one fresh-context review, whose findings were fixed. All unit tests and UI groups 2 and 3 passed on the final commit. UI group 1 passed before the last update from main, but GitHub had no free Mac to repeat it. Saving a name hasn't been tried against the live account. No migration.
+
+**Revert:** `git revert 2e68019310034282a7a2959ae12841114ddbcc51`
+
 ## 2026-12-29 — MERGED — Build for TestFlight as Absolutely (PR #166)
 
 [PR 166](https://github.com/ch-leon/Pulse/pull/166) adds the TestFlight upload script, app icon, privacy manifests and a Release archive check in CI, and names the app Absolutely wherever people see it. High risk, because it touches CI, scripts and the data folder. Merged with the owner's approval after one fresh-context review, whose main findings were fixed. The owner opened a TestFlight build on their phone with the old login still in place, so signing in is still untried on a phone. Apple has builds 202612290634 and 202612290641.
