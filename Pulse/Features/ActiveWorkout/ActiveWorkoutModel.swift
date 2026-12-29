@@ -145,6 +145,11 @@ final class ActiveWorkoutModel {
     /// How each lift was last logged without a machine, looked up once per workout.
     private var rememberedConventions: [MachineFreeLift: LoadConvention] = [:]
     private var conventionFetches: [MachineFreeLift: Task<HistoricSetGroup?, Error>] = [:]
+    /// Steps logged as totals before the convention was known. They don't say how the
+    /// lifter counts this lift, so later sets don't follow them.
+    private var assumedTotals: Set<Int> = []
+    /// Whether the lifter has changed anything on the set on screen. Set by its view.
+    var entryEdited = false
     /// How long a set with no weight to show waits for its history before it can be
     /// logged anyway. A later result still updates numbers the lifter hasn't edited.
     var targetWait: Duration = .seconds(2)
@@ -446,6 +451,8 @@ final class ActiveWorkoutModel {
         let exID = displayedExercise(forExercise: step.exIdx).id
         let varID = displayedVariationID(forExercise: step.exIdx)
         recordedExercises[exID] = displayedExercise(forExercise: step.exIdx)
+        if needsConvention(forExercise: step.exIdx) { assumedTotals.insert(stepIdx) }
+        entryEdited = false
         let performedOrder = (loggedSets.values.map(\.order).max() ?? -1) + 1
         loggedSets[stepIdx] = SessionSet(exerciseID: exID, variationID: varID, order: performedOrder,
                                          reps: reps, weight: weight, type: type, rir: rir,
@@ -799,12 +806,19 @@ final class ActiveWorkoutModel {
         selectedMachineID(forExercise: exIdx) == nil && conventionOverrides[exIdx] == nil
     }
 
-    /// Give a slot without a machine the convention this lift was last logged with:
-    /// earlier in this workout, else in the latest one. False while that is unknown.
+    /// How this lift was last counted: earlier in this workout, else in the latest one.
+    private func lastConvention(of lift: MachineFreeLift) -> LoadConvention? {
+        let today = loggedSets.filter { !assumedTotals.contains($0.key) || ($0.value.loadConvention ?? .total) != .total }
+        return lift.convention(in: today.values) ?? rememberedConventions[lift]
+    }
+
+    /// Give a slot without a machine the convention this lift was last logged with.
+    /// False while that is unknown, or waiting for an edited set to be logged: its
+    /// numbers were entered as a total, and per hand would double them.
     private func settleConvention(forExercise exIdx: Int) -> Bool {
         guard needsConvention(forExercise: exIdx) else { return true }
-        let lift = machineFreeLift(forExercise: exIdx)
-        guard let last = lift.convention(in: loggedSets.values) ?? rememberedConventions[lift] else { return false }
+        guard let last = lastConvention(of: machineFreeLift(forExercise: exIdx)) else { return false }
+        if last != .total, entryEdited, exIdx == currentStep.exIdx { return false }
         conventionOverrides[exIdx] = last
         persist()
         return true
@@ -814,7 +828,7 @@ final class ActiveWorkoutModel {
     private func recallConvention(forExercise exIdx: Int) async throws {
         guard needsConvention(forExercise: exIdx) else { return }
         let lift = machineFreeLift(forExercise: exIdx)
-        if lift.convention(in: loggedSets.values) == nil, rememberedConventions[lift] == nil {
+        if lastConvention(of: lift) == nil {
             let generation = sessionGeneration
             let fetch = conventionFetches[lift] ?? Task { try await historyRepo.latestGroup(for: lift) }
             conventionFetches[lift] = fetch
@@ -825,8 +839,8 @@ final class ActiveWorkoutModel {
         }
         guard machineFreeLift(forExercise: exIdx) == lift, needsConvention(forExercise: exIdx),
               settleConvention(forExercise: exIdx) else { return }
-        // Until now the set on screen counted total load. Start it again, so a weight
-        // entered as a total can't be logged per hand, which would double it.
+        // Until now the untouched set on screen counted total load. Start it again with
+        // the weight that goes with this convention.
         if exIdx == currentStep.exIdx, conventionOverrides[exIdx] != .total { reloadSuggestion() }
     }
 
@@ -1173,6 +1187,8 @@ final class ActiveWorkoutModel {
         machineFetches = [:]
         rememberedConventions = [:]
         conventionFetches = [:]
+        assumedTotals = []
+        entryEdited = false
         targetDeadline?.cancel()
     }
 
@@ -1214,6 +1230,7 @@ final class ActiveWorkoutModel {
     /// new step (BAK-229).
     private func reloadSuggestion() {
         targetRevision += 1
+        entryEdited = false
         watchTargetID = UUID()
         targetHistory = nil
         targetHistoryNote = nil

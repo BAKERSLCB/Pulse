@@ -117,9 +117,8 @@ final class RememberedConventionTests: XCTestCase {
         XCTAssertEqual(resumed.setup(for: 0).convention, .perHand)
     }
 
-    /// The set was on screen as a total. It starts again, so a weight typed for the
-    /// total isn't logged per hand.
-    func testALateAnswerRestartsTheSet() async {
+    /// The set was on screen as a total. Untouched, it starts again per hand.
+    func testALateAnswerRestartsAnUntouchedSet() async {
         log(daysAgo: 3, set(20, .perHand))
         let m = model()
         m.startWorkout(workout(weight: 44))
@@ -135,7 +134,28 @@ final class RememberedConventionTests: XCTestCase {
         XCTAssertLessThanOrEqual(m.seedWeight, 22.5)
     }
 
-    func testASetLoggedBeforeTheAnswerKeepsTheRestOfTheExerciseTheSame() async {
+    /// Once edited, the set keeps its numbers and stays a total. The next one follows
+    /// the remembered choice, not the total this one had to assume.
+    func testALateAnswerLeavesAnEditedSetAloneUntilTheNextOne() async {
+        log(daysAgo: 3, set(20, .perHand))
+        let m = model()
+        m.startWorkout(workout(weight: 44))
+        m.beginSets()
+        m.entryEdited = true
+        let shown = m.targetRevision
+        await m.prefetchTargets()
+        await m.awaitSuggestion()
+        XCTAssertEqual(m.targetRevision, shown, "restarting would clear what was typed")
+        XCTAssertEqual(m.setup(for: 0).convention, .total)
+        m.logSet(reps: 8, weight: 42)
+        XCTAssertEqual(m.loggedSets[0]?.loadConvention, .total)
+        m.afterRest()
+        await m.awaitSuggestion()
+        XCTAssertEqual(m.setup(for: 0).convention, .perHand)
+        XCTAssertLessThanOrEqual(m.seedWeight, 22.5)
+    }
+
+    func testASetLoggedBeforeTheAnswerDoesNotReplaceTheRememberedChoice() async {
         log(daysAgo: 3, set(20, .perHand))
         let m = model()
         m.startWorkout(workout(weight: 44))
@@ -143,8 +163,8 @@ final class RememberedConventionTests: XCTestCase {
         m.logSet(reps: 8, weight: 44)
         m.afterRest()
         await m.awaitSuggestion()
-        XCTAssertEqual(m.setup(for: 0).convention, .total)
         XCTAssertEqual(m.loggedSets[0]?.loadConvention, .total)
+        XCTAssertEqual(m.setup(for: 0).convention, .perHand)
     }
 
     func testAFailedLookupShowsNoHistory() async {
