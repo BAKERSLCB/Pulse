@@ -68,6 +68,18 @@ final class YouScreenTests: XCTestCase {
         relaunched.buttons["palette-swatch-coastal"].tap()
     }
 
+    func testDefaultRestTimerCanBeChanged() {
+        let app = launchOnYou()
+        let row = app.buttons["you.restTimer"]
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        for _ in 0..<5 where !row.isHittable { app.swipeUp() }
+        row.tap()
+        let choice = app.buttons["150s"]
+        XCTAssertTrue(choice.waitForExistence(timeout: 5))
+        choice.tap()
+        XCTAssertTrue(app.staticTexts["150s"].waitForExistence(timeout: 5))
+    }
+
     // AC8–AC9: preferences card shows four rows; toggling flips state.
     func testPreferencesRenderAndToggleFlips() {
         let app = launchOnYou()

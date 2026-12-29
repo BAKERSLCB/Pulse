@@ -47,6 +47,24 @@ final class PlanModelLoadTests: XCTestCase {
         XCTAssertEqual(model.summary.planned, 3) // 2 done + 1 plan
     }
 
+    /// Pulse can stay open past midnight, including into a new month.
+    func testTodayMovesWhenTheDayChanges() async {
+        var today = date(2026, 5, 31)
+        let sched = FakeScheduleRepository(plansByDay: [:], calendar: cal())
+        let model = PlanModel(schedule: sched, workouts: FakeWorkoutRepository(workouts: []),
+                              calendar: cal(), clock: { today })
+        await model.load()
+        XCTAssertEqual(model.agenda.first?.day, 31)
+        let loads = sched.plansOnCallCount
+        await model.loadIfDayChanged()
+        XCTAssertEqual(sched.plansOnCallCount, loads, "the same day needs no reload")
+
+        today = date(2026, 6, 1)
+        await model.loadIfDayChanged()
+        XCTAssertEqual(model.agenda.first?.day, 1)
+        XCTAssertEqual(model.month.daysInMonth, 30)
+    }
+
     func testTodayNotDoneMapsToTodayState() async {
         let w = workout("Chest & Tris")
         let (model, _, _) = makeModel(plans: [28: .workout(w.id)], workouts: [w])

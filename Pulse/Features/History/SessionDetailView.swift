@@ -44,9 +44,7 @@ struct SessionDetailView: View {
             Spacer()
             StatLabel(model.session?.dateEyebrow ?? "SESSION")
             Spacer()
-            Image(systemName: "ellipsis")
-                .foregroundStyle(theme.inkSoft)
-                .accessibilityIdentifier("session.overflow")   // inert per product decision
+            Image(systemName: "chevron.left").hidden()   // balances Back, so the title stays centred
         }
         .padding(.top, theme.spacing[3])
     }

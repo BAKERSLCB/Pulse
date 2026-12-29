@@ -42,6 +42,30 @@ final class TargetLoadingTests: XCTestCase {
         XCTAssertEqual(history.requests, [bench.id, row.id], "each exercise is fetched once per workout")
     }
 
+    /// The rest screen's Up next must match what the set screen then opens with.
+    func testRestShowsWhatTheNextSetOpensWith() async throws {
+        let m = model(ControlledHistory(weights: [bench.id: 60, row.id: 45]))
+        await m.prefetchTargets()
+        for weight in [60.0, 60, 60, 45, 45] {
+            m.logSet(reps: 10, weight: weight)
+            XCTAssertEqual(m.phase, .rest)
+            let shown = try XCTUnwrap(m.nextTarget)
+            XCTAssertGreaterThan(shown.weight, 0)
+            XCTAssertEqual(WorkoutLiveActivityContent.make(from: m, palette: .coastal).nextWeight, shown.weight)
+            m.afterRest()
+            XCTAssertEqual(shown.weight, m.seedWeight)
+            XCTAssertEqual(shown.reps, m.seedReps)
+        }
+        XCTAssertNil(m.nextTarget, "nothing follows the last set")
+    }
+
+    func testRestFallsBackToThePlannedWeightWhileHistoryLoads() {
+        let m = model(ControlledHistory(stalled: true), weight: 50)
+        m.logSet(reps: 10, weight: 50)
+        XCTAssertEqual(m.nextTarget?.weight, 50)
+        XCTAssertEqual(m.nextTarget?.reps, 10)
+    }
+
     func testAPlannedWeightCanBeLoggedBeforeHistoryArrives() {
         let m = model(ControlledHistory(stalled: true), weight: 50)
         XCTAssertFalse(m.targetLoaded)

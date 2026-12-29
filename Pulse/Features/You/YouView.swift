@@ -10,6 +10,7 @@ struct YouView: View {
     @Environment(RepositoryContainer.self) private var repos
     @State private var model: YouModel?
     @State private var path = NavigationPath()
+    @State private var choosingRest = false
     /// Starts a workout from a logged session's Repeat button.
     private let onRepeatWorkout: (Workout) -> Void
 
@@ -80,15 +81,9 @@ struct YouView: View {
     // MARK: Sections
 
     private var topBar: some View {
-        HStack {
-            Text("YOU")
-                .pulseStyle(.eyebrow)
-                .foregroundStyle(theme.inkSoft)
-            Spacer()
-            Image(systemName: "ellipsis")
-                .foregroundStyle(theme.inkSoft)
-                .accessibilityIdentifier("you.overflow") // inert in v1 (product decision)
-        }
+        Text("YOU")
+            .pulseStyle(.eyebrow)
+            .foregroundStyle(theme.inkSoft)
     }
 
     private var profileHeader: some View {
@@ -187,7 +182,20 @@ struct YouView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("you.units")
-                PreferenceValueRow(label: "Default rest timer", value: settings.restTimerLabel)
+                Button { choosingRest = true } label: {
+                    PreferenceValueRow(label: "Default rest timer", value: settings.restTimerLabel)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("you.restTimer")
+                .confirmationDialog("Default rest timer", isPresented: $choosingRest, titleVisibility: .visible) {
+                    ForEach(UserSettings.restChoices, id: \.self) { seconds in
+                        Button("\(seconds)s") {
+                            Task { await repos.settings.update { $0.defaultRestSeconds = seconds } }
+                        }
+                    }
+                } message: {
+                    Text("Used when a workout has no rest time of its own.")
+                }
                 PreferenceToggleRow(label: "Auto-progress weight", isOn: Binding(
                     get: { settings.autoProgressWeight },
                     set: { v in Task { await repos.settings.update { $0.autoProgressWeight = v } } }))

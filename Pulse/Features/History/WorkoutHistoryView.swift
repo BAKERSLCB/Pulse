@@ -39,9 +39,7 @@ struct WorkoutHistoryView: View {
             Spacer()
             StatLabel("WORKOUT HISTORY")
             Spacer()
-            Image(systemName: "ellipsis")
-                .foregroundStyle(theme.inkSoft)
-                .accessibilityIdentifier("history.overflow")   // inert per product decision
+            Image(systemName: "chevron.left").hidden()   // balances Back, so the title stays centred
         }
         .padding(.top, theme.spacing[3])
     }

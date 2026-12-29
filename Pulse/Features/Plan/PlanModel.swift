@@ -49,7 +49,9 @@ final class PlanModel {
     private let scheduleRepo: any ScheduleRepository
     private let workoutRepo: any WorkoutRepository
     private let calendar: Calendar
-    private let now: Date
+    private let clock: () -> Date
+    /// "Today" as of the last load.
+    private var now: Date
     private var workoutNames: [Workout.ID: String] = [:]
 
     init(schedule: any ScheduleRepository,
@@ -58,7 +60,8 @@ final class PlanModel {
          sessions: (any SessionRepository)? = nil,
          bufferedSessions: @escaping () -> [WorkoutSession] = { [] },
          calendar: Calendar = .training,
-         now: Date = Date()) {
+         now: Date? = nil,
+         clock: @escaping () -> Date = { Date() }) {
         self.rollingCycles = rollingCycles
         self.sessions = sessions
         self.bufferedSessions = bufferedSessions
@@ -67,12 +70,21 @@ final class PlanModel {
         var cal = calendar
         cal.firstWeekday = 2 // Monday
         self.calendar = cal
-        self.now = now
-        self.month = MonthMath.context(for: now, calendar: cal)
+        self.clock = now.map { fixed in { fixed } } ?? clock
+        let today = now ?? clock()
+        self.now = today
+        self.month = MonthMath.context(for: today, calendar: cal)
+    }
+
+    /// Pulse can stay open past midnight, so "today" has to move with the clock.
+    func loadIfDayChanged() async {
+        if !calendar.isDate(clock(), inSameDayAs: now) { await load() }
     }
 
     func load() async {
         loadState = .loading
+        now = clock()
+        month = MonthMath.context(for: now, calendar: calendar)
         do {
             let workouts = try await workoutRepo.fetchWorkouts()
             cycle = try await rollingCycles?.load()

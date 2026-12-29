@@ -306,7 +306,7 @@ struct ActiveSetView: View {
             ForEach(Array(working.enumerated()), id: \.offset) { k, pair in
                 let (i, spec) = pair
                 Text("\(spec.reps)")
-                    .underline(i == step.setIdx, color: theme.accent2)
+                    .underline(i == step.setIdx, color: theme.onAccent)
                     .foregroundStyle(theme.onAccent)
                 if k < working.count - 1 {
                     Text(" → ").foregroundStyle(theme.onAccent.opacity(0.5))

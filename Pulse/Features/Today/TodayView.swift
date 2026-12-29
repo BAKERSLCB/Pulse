@@ -99,7 +99,7 @@ struct TodayView: View {
                 }
                 TodayWeekStrip(week: model.week, progressLabel: model.weekProgressLabel)
                 if let recap = model.yesterday {
-                    Eyebrow("YESTERDAY")
+                    Eyebrow("LAST WORKOUT")
                     YesterdayRow(recap: recap) {
                         model.openYesterday()
                         path.append(recap.sessionID)

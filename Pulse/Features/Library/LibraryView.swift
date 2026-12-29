@@ -53,12 +53,13 @@ struct LibraryView: View {
                 topBar(model)
                 Text("Library.").pulseStyle(.h1)
                     .foregroundStyle(theme.ink).accessibilityIdentifier("library.h1").padding(.top, theme.spacing[0])
-                searchField.padding(.top, theme.spacing[2])
-                filterRow(model).padding(.top, theme.spacing[3])
+                searchField(model).padding(.top, theme.spacing[2])
+                if !model.isSearching { filterRow(model).padding(.top, theme.spacing[3]) }
                 bodyContent(model).padding(.top, theme.spacing[4])
             }
             .padding(.horizontal, theme.spacing[5]).padding(.top, theme.spacing[1])
         }
+        .scrollDismissesKeyboard(.immediately)
         .sheet(isPresented: Binding(get: { model.isCreateSheetPresented },
                                     set: { model.isCreateSheetPresented = $0 }),
                onDismiss: {
@@ -117,17 +118,29 @@ struct LibraryView: View {
         }
     }
 
-    private var searchField: some View {
-        HStack {
+    private func searchField(_ model: LibraryModel) -> some View {
+        @Bindable var model = model
+        return HStack {
             Image(systemName: "magnifyingglass").foregroundStyle(theme.inkSoft)
-            Text("Search workouts, exercises…").pulseStyle(.captionEmphasis)
-                .foregroundStyle(theme.inkSoft)
-            Spacer()
+            TextField("Search", text: $model.query,
+                      prompt: Text("Search workouts, exercises…").foregroundStyle(theme.inkSoft))
+                .pulseStyle(.captionEmphasis)
+                .foregroundStyle(theme.ink)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+                .accessibilityIdentifier("library.search")
+            if !model.query.isEmpty {
+                Button { model.query = "" } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(theme.inkSoft)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Clear search")
+                .accessibilityIdentifier("library.search.clear")
+            }
         }
         .padding(.horizontal, theme.spacing[4]).padding(.vertical, theme.spacing[2])
         .background(theme.surface, in: RoundedRectangle(cornerRadius: 14))
         .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(theme.inkFaint, lineWidth: 1.5))
-        .accessibilityIdentifier("library.search")
     }
 
     private func filterRow(_ model: LibraryModel) -> some View {
@@ -155,7 +168,8 @@ struct LibraryView: View {
             }
             .frame(maxWidth: .infinity).padding(.top, 40).accessibilityIdentifier("library.error")
         case .loaded:
-            if model.selectedFilter == .exercises { exercisesBody(model) }
+            if model.isSearching { searchResults(model) }
+            else if model.selectedFilter == .exercises { exercisesBody(model) }
             else { defaultBody(model) }
         }
     }
@@ -198,7 +212,36 @@ struct LibraryView: View {
                             .accessibilityIdentifier("library.browseExercises")
                     }
                     .padding(.top, theme.spacing[1])
-                    ForEach(model.recentWorkouts) { RecentRow(workout: $0) }
+                    ForEach(model.recentWorkouts) { recent in
+                        RecentRow(workout: recent) {
+                            if let id = UUID(uuidString: recent.id) { path.append(.sessionDetail(id: id)) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private func searchResults(_ model: LibraryModel) -> some View {
+        let workouts = model.foundWorkouts, exercises = model.foundExercises
+        if workouts.isEmpty && exercises.isEmpty {
+            emptyState("No workouts or exercises match your search.")
+                .accessibilityIdentifier("library.search.empty")
+        } else {
+            LazyVStack(alignment: .leading, spacing: 6) {
+                if !workouts.isEmpty {
+                    StatLabel("WORKOUTS · \(workouts.count)")
+                    ForEach(workouts) { workout in
+                        LibraryWorkoutRow(workout: workout) {
+                            path.append(.workoutDetail(id: workout.id, name: workout.name))
+                        }
+                    }
+                }
+                if !exercises.isEmpty {
+                    StatLabel("EXERCISES · \(exercises.count)").padding(.top, theme.spacing[1])
+                    ForEach(exercises) { ex in
+                        CatalogRow(exercise: ex) { path.append(.exerciseDetail(id: ex.id)) }
+                    }
                 }
             }
         }
@@ -226,6 +269,14 @@ struct LibraryView: View {
 
     @ViewBuilder private func destination(_ route: LibraryRoute) -> some View {
         switch route {
+        case .sessionDetail(let id):
+            SessionDetailView(model: SessionDetailModel(
+                sessionID: id,
+                sessionRepo: repos.sessions,
+                workoutRepo: repos.workouts,
+                programRepo: repos.programs,
+                exerciseRepo: repos.exercises, machineRepo: repos.machines,
+                onRepeat: onStartWorkout))
         case .createWizard:
             CreateWizardView(
                 model: CreateWizardModel(workouts: repos.workouts,
