@@ -331,6 +331,13 @@ struct ExerciseDetailView: View {
         .accessibilityIdentifier("exdetail.sessionsList")
     }
 
+    /// "30 / hand", "BW" for bodyweight, or "—" when no set had a completed rep.
+    private func topWeightText(_ session: ExerciseSessionSummary) -> String {
+        if session.repLine.isEmpty { return "—" }
+        guard session.topWeight > 0 else { return "BW" }
+        return WeightFormat.numeral(session.topWeight, unit: weightUnit) + session.loadConvention.weightSuffix
+    }
+
     private func sessionRow(_ session: ExerciseSessionSummary, first: Bool) -> some View {
         HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: 2) {
@@ -343,7 +350,7 @@ struct ExerciseDetailView: View {
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
-                Text(session.topWeight > 0 ? WeightFormat.numeral(session.topWeight, unit: weightUnit) : "BW")
+                Text(topWeightText(session))
                     .font(PulseFont.oswald("Oswald-Bold", size: 20))
                     .foregroundStyle(first ? theme.accent : theme.ink)
                 Text("\(WeightFormat.volume(session.volume, unit: weightUnit)) VOL")

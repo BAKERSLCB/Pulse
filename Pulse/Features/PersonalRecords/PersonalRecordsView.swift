@@ -23,7 +23,7 @@ struct PersonalRecordsView: View {
         .task { await model.load() }
         .pulseSheet(isPresented: $showsCalculator, eyebrow: "WHAT-IF", title: "1RM calculator.") {
             if let hero = model.hero {
-                OneRepMaxCalculatorSheet(weight: hero.weight, reps: hero.reps, unit: weightUnit)
+                OneRepMaxCalculatorSheet(weight: hero.totalLoad, reps: hero.reps, unit: weightUnit)
             } else {
                 OneRepMaxCalculatorSheet(unit: weightUnit)
             }
@@ -181,6 +181,8 @@ struct PersonalRecordsView: View {
             Text(WeightFormat.estimatedOneRepMax(pr.estimatedOneRepMax, convention: pr.loadConvention, unit: weightUnit))
                 .pulseStyle(.eyebrow)
                 .foregroundStyle(theme.inkSoft)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .accessibilityIdentifier("pr.grid.est1rm")
             StatLabel(relativeDate(pr.achievedAt))
         }

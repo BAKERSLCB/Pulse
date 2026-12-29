@@ -21,6 +21,8 @@ final class PersonalRecordsModel {
         let estimatedOneRepMax: Double
         let achievedAt: Date
         let isFresh: Bool
+        /// Load across both sides — what `estimatedOneRepMax` is based on.
+        var totalLoad: Double { weight * loadConvention.sides }
     }
 
     private(set) var phase: Phase = .loading

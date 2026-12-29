@@ -30,8 +30,9 @@ final class WorkoutAnalyticsTests: XCTestCase {
             XCTAssertEqual(WorkoutAnalytics.estimatedOneRepMax(side), WorkoutAnalytics.estimatedOneRepMax(total))
         }
         XCTAssertEqual(WorkoutAnalytics.setVolume(set(10, 60, .working, .total)), 600)
-        // Weights are still shown as logged.
-        XCTAssertEqual(WorkoutAnalytics.topWorkingWeight(in: [set(10, 30, .working, .perHand)]), 30)
+        // 30 per hand is heavier than 50 in total, and keeps its logged weight.
+        let heaviest = WorkoutAnalytics.heaviestSet(in: [set(10, 50, .working), set(10, 30, .working, .perHand)])
+        XCTAssertEqual(heaviest?.weight, 30)
     }
 
     func testSessionVolumeSumsCountingSetsOnly() {

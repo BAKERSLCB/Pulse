@@ -37,9 +37,9 @@ enum WorkoutAnalytics {
             .max { estimatedOneRepMax($0) < estimatedOneRepMax($1) }
     }
 
-    /// Heaviest counting-set weight as logged (warmups excluded). `nil` if no counting sets.
-    static func topWorkingWeight(in sets: [SessionSet]) -> Double? {
-        sets.filter(counts).map(\.weight).max()
+    /// Heaviest counting set by total load (warmups excluded). `nil` if none.
+    static func heaviestSet(in sets: [SessionSet]) -> SessionSet? {
+        sets.filter(counts).max { $0.totalLoad < $1.totalLoad }
     }
 
     /// Total counting-set volume across the given sets (warmups excluded).

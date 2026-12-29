@@ -11,7 +11,8 @@ struct ExerciseSessionSummary: Equatable, Identifiable {
     var sessionID: WorkoutSession.ID
     var date: Date
     var repLine: String       // e.g. "12 · 10 · 8" (counting sets only)
-    var topWeight: Double     // heaviest counting set, kg (0 = bodyweight)
+    var topWeight: Double     // heaviest counting set as logged, kg (0 = bodyweight)
+    var loadConvention: LoadConvention = .total   // how `topWeight` was logged
     var volume: Double        // total counting-set volume (kg · reps)
 }
 
@@ -273,11 +274,12 @@ final class ExerciseDetailModel {
         if !tagged.isEmpty {
             repLine += "  @RIR \(tagged.reduce(0, +) / tagged.count)"
         }
-        let topWeight = WorkoutAnalytics.topWorkingWeight(in: sets) ?? 0
+        let top = WorkoutAnalytics.heaviestSet(in: sets)
         let volume = WorkoutAnalytics.volume(of: sets)
         return ExerciseSessionSummary(sessionID: session.id,
                                       date: session.startedAt, repLine: repLine,
-                                      topWeight: topWeight, volume: volume)
+                                      topWeight: top?.weight ?? 0,
+                                      loadConvention: top?.loadConvention ?? .total, volume: volume)
     }
 
     /// PB = the all-time best set (est-1RM) for this exercise from `PRRepository`.

@@ -325,7 +325,7 @@ final class SessionDetailModel {
             return "—"
         }
         let reps = counting.map { String($0.reps) }.joined(separator: "·")
-        let top = counting.max { $0.totalLoad < $1.totalLoad }
+        let top = WorkoutAnalytics.heaviestSet(in: counting)
         let weight = top?.weight ?? 0
         let convention = top?.loadConvention ?? .total
         if weight == 0 { return "\(reps) reps" + rirSuffix }
@@ -346,7 +346,7 @@ final class SessionDetailModel {
                                     units: Units = .kg) -> String {
         let counting = sets.filter(WorkoutAnalytics.counts)
         let allBodyweight = !sets.isEmpty && sets.allSatisfy { $0.weight == 0 }
-        if allBodyweight || (volume == 0 && counting.allSatisfy { $0.weight == 0 }) {
+        if allBodyweight || (volume == 0 && !counting.isEmpty && counting.allSatisfy { $0.weight == 0 }) {
             return "BW"
         }
         return VolumeFormatter.abbreviated(volume, unit: units)
