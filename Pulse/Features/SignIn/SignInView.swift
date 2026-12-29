@@ -18,7 +18,7 @@ struct SignInView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: theme.spacing[6]) {
                 VStack(alignment: .leading, spacing: theme.spacing[2]) {
-                    Eyebrow("Pulse")
+                    Eyebrow("Absolutely")
                     Text("Sign in.")
                         .pulseStyle(.h1)
                         .foregroundStyle(theme.ink)
@@ -26,7 +26,7 @@ struct SignInView: View {
                         .accessibilityIdentifier("signIn.title")
                     Text(hasUnfinishedWorkout
                          ? "Your login has ended. Your workout is still here. Sign in to carry on."
-                         : "Use the email and password for your Pulse account. Workouts waiting on this phone will sync once you're in.")
+                         : "Use the email and password for your account. Workouts waiting on this phone will sync once you're in.")
                         .pulseStyle(.body)
                         .foregroundStyle(theme.inkSoft)
                 }
