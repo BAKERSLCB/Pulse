@@ -4,7 +4,8 @@ final class ActiveWorkoutFlowTests: XCTestCase {
 
     private func launch(extraArguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments += ["-uiMock"] + extraArguments   // pin to the in-memory mock world
+        // The in-memory mock world, with rests that can't end in the middle of a test.
+        app.launchArguments += ["-uiMock", "-uiTestLongRest"] + extraArguments
         app.launch()
         return app
     }
@@ -157,6 +158,39 @@ final class ActiveWorkoutFlowTests: XCTestCase {
         // Back on Today: query a concrete element rather than the TabBar container,
         // which can be slow to re-expose after the takeover on a loaded runner.
         XCTAssertTrue(app.buttons["today.hero.start"].waitForExistence(timeout: 15))
+    }
+
+    /// Finish a workout whose first save fails, and wait for the error.
+    private func finishWithFailedSave() -> XCUIApplication {
+        let app = launch(extraArguments: ["-uiTestSaveFail"])
+        startAndBegin(app)
+        for _ in 0..<30 {
+            if app.buttons["summary.done"].exists { break }
+            if app.buttons["active.log"].exists { app.buttons["active.log"].tap() }
+            else if app.buttons["rest.skip"].exists { app.buttons["rest.skip"].tap() }
+        }
+        XCTAssertTrue(app.buttons["summary.done"].waitForExistence(timeout: 5))
+        app.buttons["summary.done"].tap()
+        XCTAssertTrue(app.buttons["summary.keep"].waitForExistence(timeout: 40))
+        return app
+    }
+
+    // Issue #145: a failed save has a way back to the app, and Today shows the workout waiting.
+    func testFailedSaveCanBeKeptAndClosed() {
+        let app = finishWithFailedSave()
+        app.buttons["summary.keep"].tap()
+        XCTAssertTrue(app.buttons["today.pendingSync"].waitForExistence(timeout: 40))
+    }
+
+    // Issue #145: returning to the app sends the waiting workout, which closes its summary.
+    func testSummaryClosesWhenTheWorkoutSyncsByItself() {
+        let app = finishWithFailedSave()
+        XCUIDevice.shared.press(.home)
+        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 20)
+                      || app.state == .runningBackgroundSuspended)
+        app.activate()
+        XCTAssertTrue(app.buttons["today.hero.start"].waitForExistence(timeout: 40))
+        XCTAssertFalse(app.buttons["today.pendingSync"].exists)
     }
 
     // BAK-32 — finishing offline buffers the session on-device: the summary shows

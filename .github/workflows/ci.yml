@@ -20,6 +20,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      # Linux may otherwise give one of the test database's ports to a download.
+      - name: Reserve the Supabase ports
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - uses: actions/checkout@v4
       - name: Repo guard scripts
         run: |
@@ -28,6 +31,8 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: latest
+          # Looking up the latest version without a token shares a rate limit with strangers.
+          github-token: ${{ github.token }}
       - name: Start local Supabase stack
         run: supabase start
       - name: Apply all migrations + seed from scratch
