@@ -8,6 +8,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+case "$#:${1:-}" in
+  0: | 1:--no-upload) ;;
+  *) echo "Usage: scripts/testflight.sh [--no-upload]" >&2; exit 2 ;;
+esac
+
 [ -f Secrets.xcconfig ] || { echo "Secrets.xcconfig is missing. Copy it from your usual Pulse folder." >&2; exit 1; }
 if [ -n "$(git status --porcelain)" ]; then
   echo "This folder has changes that aren't committed, so the build couldn't be traced to a commit." >&2

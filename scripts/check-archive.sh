@@ -36,7 +36,9 @@ for bundle in "$app" "$widgets"; do
 done
 
 # The development login is only for builds started from Xcode.
-if grep -rqa DEV_USER_ "$app"; then fail "The build refers to the development login"; fi
+found=0
+grep -rqa DEV_USER_ "$app" || found=$?
+[ "$found" = 1 ] || fail "The build refers to the development login, or couldn't be searched for it"   # 1 is "no match"
 
 # The public key is meant to be in the app. An admin key would open everyone's data.
 key=$(value "$app" SUPABASE_ANON_KEY)
