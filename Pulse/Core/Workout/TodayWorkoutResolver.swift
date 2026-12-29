@@ -22,6 +22,8 @@ enum TodayWorkoutResolver {
                                                              workouts: all, calendar: calendar, cycle: cycle,
                                                              sessions: history, today: date)
         else { return nil }
+        // Already loaded, and unlike a single workout, the list has an offline copy.
+        if let workout = all.first(where: { $0.id == id }) { return workout }
         return try await workouts.fetchWorkout(id: id)
     }
 }

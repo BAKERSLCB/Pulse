@@ -20,12 +20,20 @@ struct WidgetSnapshot: Codable, Equatable {
     var week: [WeekCellSnapshot]        // exactly 7 when valid
     var streak: Int
     var startRoute: String              // deep link the widget taps into
+    /// Today's workout is logged. Older builds didn't save it.
+    var workoutDone: Bool?
 
     /// Completed days this week.
     var doneCount: Int { week.filter { $0.state == "done" }.count }
     /// Planned (non-rest) days — matches the Today progress rule.
     var plannedCount: Int { week.filter { $0.state != "rest" }.count }
     var isRestDay: Bool { todayWorkoutName == nil }
+    /// The line above the workout, and what stands in for it when there is none.
+    var eyebrow: String {
+        guard isRestDay else { return "TODAY · \(programLabel ?? "")" }
+        return workoutDone == true ? "TODAY · LOGGED" : "REST DAY"
+    }
+    var noWorkoutMessage: String { workoutDone == true ? "Workout logged." : "Recover." }
     /// A corrupt/partial week (not exactly 7 cells) is treated as invalid → fallback.
     var hasValidWeek: Bool { week.count == 7 }
 
@@ -37,6 +45,7 @@ struct WidgetSnapshot: Codable, Equatable {
         copy.todayWorkoutName = nil
         copy.exerciseCount = nil
         copy.dayLabel = nil
+        copy.workoutDone = nil
         copy.programLabel = nil
         copy.startRoute = WidgetDeepLink.today.url.absoluteString
         return copy

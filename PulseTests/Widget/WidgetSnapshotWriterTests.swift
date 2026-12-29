@@ -35,6 +35,17 @@ final class WidgetSnapshotWriterTests: XCTestCase {
         XCTAssertEqual(s.startRoute, WidgetDeepLink.today.url.absoluteString)
     }
 
+    func testALoggedWorkoutIsNotShownAsARestDay() {
+        let store = makeStore()
+        var today = TodaySnapshot.restDay
+        today.doneToday = true
+        WidgetSnapshotWriter(store: store, reload: {}).update(from: today, palette: .coastal)
+        let s = store.read()
+        XCTAssertEqual(s.eyebrow, "TODAY · LOGGED")
+        XCTAssertEqual(s.noWorkoutMessage, "Workout logged.")
+        XCTAssertEqual(s.staleNeutralized().eyebrow, "REST DAY", "the next day starts afresh")
+    }
+
     func testRepaintSwapsPaletteKeepingData() {
         let store = makeStore()
         var reloads = 0

@@ -40,6 +40,7 @@ struct WidgetSnapshotWriter {
             exerciseCount: card?.exerciseCount,
             week: today.week.map { WeekCellSnapshot(dayLetter: $0.dayLetter, state: $0.state.rawValue) },
             streak: today.streak,
-            startRoute: (card == nil ? WidgetDeepLink.today : .startToday).url.absoluteString)
+            startRoute: (card == nil ? WidgetDeepLink.today : .startToday).url.absoluteString,
+            workoutDone: today.doneToday)
     }
 }
